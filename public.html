@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>採鮮農產行｜當日報價單</title>
+<title>採鮮農產行｜報價單</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-firestore-compat.min.js"></script>
 <style>
@@ -43,20 +43,56 @@ body{font-family:'Noto Sans TC','PingFang TC',sans-serif;background:#d0d8e0;colo
 .footer{margin-top:10px;text-align:center;font-size:10px;color:#888;line-height:2}
 .footer-bold{font-weight:900;color:#1a5276;font-size:12px}
 
-#xls-btn{position:fixed;top:16px;right:130px;z-index:999;background:#217346;color:#fff;border:none;border-radius:6px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);font-family:inherit}
-#xls-btn:hover{background:#1a5c38}
-#dl-btn{position:fixed;top:16px;right:16px;z-index:999;background:#1a5276;color:#fff;border:none;border-radius:6px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);font-family:inherit}
-#dl-btn:hover{background:#154360}
-@media print{#dl-btn,#xls-btn{display:none}body{background:#fff;padding:0}.page{box-shadow:none;width:100%}}
-@media(max-width:600px){body{padding:0}.page{width:100%;padding:14px 10px}.price-grid{grid-template-columns:1fr 1fr}.price-col:nth-child(2){border-right:none}.price-col:nth-child(3){border-top:1.5px solid #2980b9}.price-col:nth-child(4){border-top:1.5px solid #2980b9;border-right:none}}
+/* 日期醒目：以價格更新（updatedAt）為主 */
+.date-value{font-size:16px;font-weight:900;color:#1a5276;margin-top:4px}
+.date-warn{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;background:#fdecea;color:#c0392b;font-size:11px;font-weight:900}
+.date-ok{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;background:#e8f6ec;color:#1e8449;font-size:11px;font-weight:900}
+.updated{font-size:11px;color:#555;margin-top:4px}
+.date-today{font-size:10px;color:#aaa;margin-top:2px}
+/* 工具列：在報價表上方（不在 #app 內，不進 PNG/列印）；搜尋不隨 onSnapshot 重繪消失 */
+body{padding-top:12px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#pub-toolbar{width:794px;max-width:100%;margin:0 auto 10px;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.14);padding:10px}
+.pub-search-row{display:flex;align-items:center;gap:8px}
+#pub-search{flex:1;min-width:0;min-height:44px;padding:10px 12px;font-size:16px;font-family:inherit;border:1.5px solid #b9cfe0;border-radius:6px}
+#pub-clear-btn{min-height:44px;min-width:56px;padding:10px 12px;font-size:14px;font-weight:700;font-family:inherit;color:#1a5276;background:#eaf4fd;border:1.5px solid #b9cfe0;border-radius:6px;cursor:pointer}
+#pub-clear-btn:disabled{opacity:.45;cursor:default}
+#pub-search-count{font-size:13px;font-weight:700;color:#555;white-space:nowrap}
+/* 浮動動作列：固定底部，body padding-bottom 補償，捲到底不遮 footer */
+.pub-actions{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:999;width:min(794px,100%);display:flex;gap:8px;background:#fff;padding:10px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px rgba(0,0,0,.2);border-radius:10px 10px 0 0}
+.pub-actions button{flex:1 1 0;min-height:44px;padding:10px 6px;font-size:14px;font-weight:700;white-space:nowrap;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit}
+.pub-actions button:disabled{opacity:.6;cursor:default}
+#dl-btn{background:#1a5276}#dl-btn:hover{background:#154360}
+#xls-btn{background:#217346}#xls-btn:hover{background:#1a5c38}
+#share-btn{background:#7d3c98}#share-btn:hover{background:#63307a}
+#print-btn{background:#5d6d7e}#print-btn:hover{background:#495763}
+.pub-empty{text-align:center;padding:28px 12px;color:#888;font-size:14px}
+.pub-empty button,.pub-retry-btn{min-height:44px;margin-left:8px;padding:10px 16px;font-size:14px;font-weight:700;font-family:inherit;color:#fff;background:#1a5276;border:none;border-radius:6px;cursor:pointer}
+.pub-retry-btn{margin:14px 0 0}
+#pub-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:1000;max-width:min(92vw,560px);background:rgba(26,26,46,.92);color:#fff;font-size:13px;font-weight:700;text-align:center;padding:10px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+#pub-toast.show{opacity:1}
+#pub-toast button{min-height:44px;margin-left:8px;padding:8px 14px;font-size:13px;font-weight:700;font-family:inherit;color:#1a5276;background:#fff;border:none;border-radius:6px;cursor:pointer;pointer-events:auto}
+@media print{#pub-toolbar,#pub-toast{display:none!important}body{background:#fff;padding:0}.page{box-shadow:none;width:100%}.price-grid{grid-template-columns:repeat(4,1fr)}.cat-hdr,.item,.col-lbl{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:600px){body{padding:0 0 calc(84px + env(safe-area-inset-bottom))}#pub-toolbar{border-radius:0;margin-bottom:0}.pub-actions{gap:6px;padding-left:8px;padding-right:8px}.pub-actions button{font-size:12.5px;padding:10px 2px}.page{width:100%;padding:14px 10px}.price-grid{grid-template-columns:1fr 1fr}.price-col:nth-child(2){border-right:none}.price-col:nth-child(3){border-top:1.5px solid #2980b9}.price-col:nth-child(4){border-top:1.5px solid #2980b9;border-right:none}}
 .loading{text-align:center;padding:60px;color:#888}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head>
 <body>
-<button id="xls-btn" onclick="exportExcel()">📊 匯出 Excel</button>
-<button id="dl-btn" onclick="downloadImg()">📷 下載圖片</button>
+<div id="pub-toolbar">
+  <div class="pub-search-row">
+    <input id="pub-search" type="search" placeholder="🔍 搜尋品名…" autocomplete="off" aria-label="搜尋品名" oninput="pubOnSearch(this.value)">
+    <button id="pub-clear-btn" type="button" onclick="pubClearSearch()" disabled>清除</button>
+    <span id="pub-search-count" aria-live="polite">載入中…</span>
+  </div>
+  <div class="pub-actions">
+    <button id="dl-btn" onclick="downloadImg()">📷 下載圖片</button>
+    <button id="xls-btn" onclick="exportExcel()">📊 匯出 Excel</button>
+    <button id="share-btn" onclick="pubShare()">🔗 分享</button>
+    <button id="print-btn" onclick="pubPrint()">🖨 列印</button>
+  </div>
+</div>
+<div id="pub-toast" role="status"></div>
 <div class="page" id="app"><div class="loading">載入中…</div></div>
 
 <script>
@@ -152,8 +188,8 @@ function itemRow(item, all) {
 }
 
 // ── 建立類別區塊 ─────────────────────────────────────────────────────────────
-function catBlock(cat, all, divider) {
-  const rows = all.filter(i => i.cat===cat.id && i.visible!==false && calcSell(i, all) > 0);
+function catBlock(cat, all, divider, kw) {
+  const rows = all.filter(i => i.cat===cat.id && i.visible!==false && calcSell(i, all) > 0 && pubMatchName(i.name, kw));
   if (!rows.length) return '';
   return `
     ${divider ? '<div class="cat-divider"></div>' : ''}
@@ -165,12 +201,24 @@ function catBlock(cat, all, divider) {
 // ── 渲染頁面 ─────────────────────────────────────────────────────────────────
 let all_items_cache = [];
 let meta = {};
+let pub_query = '';
+let pub_lastData = null;
+let pub_updatedAt = '';
+let pub_unsub = null;
+let pub_loaded = false;
+let pub_loadTimer = null;
+let pub_toastTimer = null;
 
 function render(data) {
   meta = data.meta  || {};
   const all  = data.items || [];
   all_items_cache = all;
-  const upd  = data.updatedAt ? new Date(data.updatedAt).toLocaleString('zh-TW') : '';
+  pub_lastData = data;
+  pub_updatedAt = data.updatedAt || '';
+  const info = pubPriceDateInfo(pub_updatedAt);
+  const _vis = pubVisibleItems(all);
+  const _matched = _vis.filter(i => pubMatchName(i.name, pub_query)).length;
+  pubUpdateSearchUI(_vis.length, _matched);
 
   // 欄位定義
   const COL_LEFT  = [{id:'c4',name:'🔪 蔬菜截切',color:'#1a7a6e'},{id:'c1',name:'🥬 葉菜類',color:'#1e8449'}];
@@ -178,7 +226,7 @@ function render(data) {
   const COL_RIGHT = [{id:'c3',name:'🍄 菇與其他',color:'#7b241c'}];
 
   function buildCol(cats) {
-    return cats.map((cat, i) => catBlock(cat, all, i > 0)).join('');
+    return cats.map((cat, i) => catBlock(cat, all, i > 0, pub_query)).join('');
   }
 
   document.getElementById('app').innerHTML = `
@@ -192,10 +240,12 @@ function render(data) {
         </div>
       </div>
       <div class="date-block">
-        <div class="date-label">當日報價單</div>
-        <div class="date-value">報價日期：${today()}</div>
-        <div class="date-note">※ 本報價單以當日行情價為準</div>
-        ${upd ? `<div class="updated">最後更新：${upd}</div>` : ''}
+        <div class="date-label">報價單</div>
+        <div class="date-value">價格更新：${info.dateLabel}</div>
+        <div class="${info.isToday ? 'date-ok' : 'date-warn'}">${info.warnLabel}</div>
+        ${info.has ? `<div class="updated">最後更新：${info.timeLabel}</div>` : ''}
+        <div class="date-today">今天：${today()}</div>
+        <div class="date-note">※ 價格以更新日期行情為準</div>
       </div>
     </div>
 
@@ -206,8 +256,10 @@ function render(data) {
       <div class="price-col">${buildCol([{id:'c3',name:'🍄 菇與其他',color:'#7b241c'}])}</div>
     </div>
 
+    ${pub_query && !_matched ? `<div class="pub-empty">查無「${esc(pub_query)}」的品項<button onclick="pubClearSearch()">清除搜尋</button></div>` : ''}
+
     <div class="footer">
-      <div>※ ${esc(meta.note||'價格以當日市場行情為準，如有異動恕不另行通知')}</div>
+      <div>※ ${esc(meta.note||'價格以更新日期市場行情為準，如有異動恕不另行通知')}</div>
       <div class="footer-bold">感謝您的支持與愛護 🙏</div>
     </div>`;
 }
@@ -215,18 +267,29 @@ function render(data) {
 // ── Firebase 載入 ────────────────────────────────────────────────────────────
 async function load() {
   try {
+    if (pub_unsub) { try { pub_unsub(); } catch(e) {} pub_unsub = null; }
     const app = firebase.apps[0] || firebase.initializeApp({
       apiKey: FB_API_KEY, projectId: FB_PROJECT_ID,
       authDomain: `${FB_PROJECT_ID}.firebaseapp.com`
     });
-    app.firestore().collection('price_board').doc('current').onSnapshot(snap => {
+    clearTimeout(pub_loadTimer);
+    if (!pub_loaded) pub_loadTimer = setTimeout(() => {
+      if (!pub_loaded) pubShowLoadError('載入較久，請檢查網路後重試', '');
+    }, 15000);
+    pub_unsub = app.firestore().collection('price_board').doc('current').onSnapshot(snap => {
+      pub_loaded = true;
+      clearTimeout(pub_loadTimer);
+      pubHideToast();
       if (snap.exists) render(snap.data());
-      else document.getElementById('app').innerHTML = '<div class="loading">尚無報價資料</div>';
+      else pubShowLoadError('尚無報價資料', '店家尚未發布報價');
     }, err => {
-      document.getElementById('app').innerHTML = `<div class="loading">載入失敗：${err.message}</div>`;
+      clearTimeout(pub_loadTimer);
+      if (pub_lastData) pubShowRetryToast('⚠ 連線中斷，目前顯示上次載入的報價');
+      else pubShowLoadError('載入失敗', err && err.message);
     });
   } catch(e) {
-    document.getElementById('app').innerHTML = `<div class="loading">錯誤：${e.message}</div>`;
+    clearTimeout(pub_loadTimer);
+    pubShowLoadError('載入失敗', e && e.message);
   }
 }
 
@@ -280,12 +343,13 @@ async function exportExcel() {
     t.alignment = { horizontal: 'center', vertical: 'middle' };
 
     const d = new Date();
-    const dateStr = `報價日期：${d.getMonth()+1}月${d.getDate()}日`;
+    const _info = pubPriceDateInfo(pub_updatedAt);
+    const dateStr = _info.has ? `價格更新：${_info.shortLabel}` : '價格更新：未標示';
 
     const hdrRows = [
       ['A2:C2', `聯絡人：${meta.contact || ''}`, 'left',  'D2:F2', dateStr,      'center'],
       ['A3:C3', `手　機：${meta.phone   || ''}`, 'left',  'D3:F3', '官方LINE：', 'left'],
-      ['A4:C4', 'PS：本報價單以當日行情報價',    'left',  'D4:F4', meta.line || '', 'left'],
+      ['A4:C4', 'PS：本報價以更新日期行情為準', 'left',  'D4:F4', meta.line || '', 'left'],
     ];
     hdrRows.forEach(([lm, lv, la, rm, rv, ra]) => {
       ws.mergeCells(lm);
@@ -404,7 +468,9 @@ async function exportExcel() {
 async function downloadImg() {
   const btn = document.getElementById('dl-btn');
   btn.textContent = '⏳ 產生中…'; btn.disabled = true;
+  let _restore = null;
   try {
+    _restore = await pubPrepareFullCapture();
     const canvas = await html2canvas(document.getElementById('app'), {scale:2,backgroundColor:'#ffffff',scrollY:-window.scrollY,windowWidth:794});
     const dataUrl = canvas.toDataURL('image/png');
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
@@ -420,8 +486,173 @@ async function downloadImg() {
       a.click();
     }
   } catch(e) { alert('失敗：'+e.message); }
-  finally { btn.textContent = '📷 下載圖片'; btn.disabled = false; }
+  finally { if (_restore) _restore(); btn.textContent = '📷 下載圖片'; btn.disabled = false; }
 }
+// ── public 小改 helpers：日期口徑/搜尋/分享/列印/重試 ─────────────────────
+function pubNorm(v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ''); }
+function pubMatchName(name, kw) {
+  const q = pubNorm(kw);
+  return !q || pubNorm(name).includes(q);
+}
+function pubVisibleItems(all) {
+  return (all || []).filter(i =>
+    ['c1','c2','c3','c4'].includes(i.cat) && i.visible !== false && calcSell(i, all) > 0);
+}
+function pubParseDate(v) {
+  if (!v) return null;
+  let d;
+  if (v instanceof Date) d = v;
+  else if (typeof v === 'object' && typeof v.toDate === 'function') d = v.toDate();
+  else if (typeof v === 'object' && typeof v.seconds === 'number') d = new Date(v.seconds * 1000);
+  else d = new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+}
+// 價格日期以發布/最後更新 updatedAt 為主；無值不假裝今天
+function pubPriceDateInfo(updatedAt, now) {
+  const d = pubParseDate(updatedAt);
+  if (!d) return { has: false, isToday: false,
+    dateLabel: '未標示', shortLabel: '未標示', timeLabel: '',
+    warnLabel: '⚠ 未標示更新日期，請向店家確認' };
+  const n = pubParseDate(now) || new Date();
+  const isToday = d.getFullYear() === n.getFullYear()
+    && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  const pad = x => String(x).padStart(2, '0');
+  const dateLabel = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  const shortLabel = `${d.getMonth()+1}月${d.getDate()}日`;
+  return { has: true, isToday, dateLabel, shortLabel,
+    timeLabel: `${dateLabel} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
+    warnLabel: isToday ? '今日已更新' : `⚠ 非今日更新（${shortLabel}價格）` };
+}
+function pubUpdateSearchUI(total, matched) {
+  const cnt = document.getElementById('pub-search-count');
+  if (cnt) cnt.textContent = pub_query ? `符合 ${matched} / 共 ${total} 項` : `共 ${total} 項`;
+  const clr = document.getElementById('pub-clear-btn');
+  if (clr) clr.disabled = !pub_query;
+}
+function pubOnSearch(v) {
+  pub_query = String(v || '').trim();
+  if (pub_lastData) render(pub_lastData);
+  else pubUpdateSearchUI(0, 0);
+}
+function pubClearSearch() {
+  pub_query = '';
+  const inp = document.getElementById('pub-search');
+  if (inp) { inp.value = ''; inp.focus(); }
+  if (pub_lastData) render(pub_lastData);
+  else pubUpdateSearchUI(0, 0);
+}
+function pubToast(msg) {
+  const t = document.getElementById('pub-toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(pub_toastTimer);
+  pub_toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function pubHideToast() {
+  const t = document.getElementById('pub-toast');
+  if (t) t.classList.remove('show');
+  clearTimeout(pub_toastTimer);
+}
+function pubShowRetryToast(msg) {
+  const t = document.getElementById('pub-toast');
+  if (!t) return;
+  clearTimeout(pub_toastTimer);
+  t.innerHTML = `${esc(msg)}<button onclick="pubRetryLoad()">🔄 重新載入</button>`;
+  t.classList.add('show');
+}
+function pubShowLoadError(title, msg) {
+  document.getElementById('app').innerHTML =
+    `<div class="loading"><div style="font-size:16px;font-weight:900;color:#c0392b">${esc(title)}</div>`
+    + (msg ? `<div style="margin-top:8px">${esc(msg)}</div>` : '')
+    + `<button class="pub-retry-btn" onclick="pubRetryLoad()">🔄 重新載入</button></div>`;
+}
+function pubRetryLoad() {
+  pub_loaded = false;
+  pubHideToast();
+  document.getElementById('app').innerHTML = '<div class="loading">載入中…</div>';
+  load();
+}
+function pubNextFrame() {
+  return new Promise(resolve => {
+    let done = false;
+    const fin = () => { if (!done) { done = true; resolve(); } };
+    if (typeof requestAnimationFrame === 'function')
+      requestAnimationFrame(() => requestAnimationFrame(fin));
+    setTimeout(fin, 300); // 背景分頁 rAF 可能不跑，逾時放行
+  });
+}
+// 搜尋中產圖/分享/列印：暫時還原完整表，完成後自動恢復搜尋，避免截到半張
+async function pubPrepareFullCapture() {
+  if (!pub_query || !pub_lastData) return null;
+  const saved = pub_query;
+  pub_query = '';
+  render(pub_lastData);
+  pubToast('搜尋中：已暫時還原完整報價表，完成後自動恢復搜尋');
+  await pubNextFrame();
+  return function () {
+    pub_query = saved;
+    const inp = document.getElementById('pub-search');
+    if (inp) inp.value = saved;
+    if (pub_lastData) render(pub_lastData);
+  };
+}
+async function pubShare() {
+  const btn = document.getElementById('share-btn');
+  // 不支援 Web Share：直接走原下載圖片（含 iOS 長按存圖）
+  if (!navigator.share) { await downloadImg(); return; }
+  const orig = btn.textContent;
+  btn.textContent = '⏳ 產生中…'; btn.disabled = true;
+  let restore = null;
+  try {
+    restore = await pubPrepareFullCapture();
+    const info = pubPriceDateInfo(pub_updatedAt);
+    const title = '採鮮農產行報價單';
+    const text = `${title}（價格更新：${info.dateLabel}）`;
+    let shared = false;
+    if (navigator.canShare) {
+      try {
+        const canvas = await html2canvas(document.getElementById('app'), {scale:2,backgroundColor:'#ffffff',scrollY:-window.scrollY,windowWidth:794});
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        if (blob) {
+          const d = new Date();
+          const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          const file = new File([blob], `採鮮農產行報價單_${dateStr}.png`, {type:'image/png'});
+          if (navigator.canShare({files:[file]})) {
+            await navigator.share({files:[file], title, text});
+            shared = true;
+          }
+        }
+      } catch(e) {
+        if (e && e.name === 'AbortError') return; // 使用者取消，不再跳下載
+        // 圖片分享失敗（格式/手勢逾時等）→ 退回分享連結
+      }
+    }
+    if (!shared) await navigator.share({title, text, url: location.href});
+  } catch(e) {
+    if (e && e.name === 'AbortError') return;
+    pubToast('分享失敗，改為下載圖片');
+    await downloadImg();
+  } finally {
+    if (restore) restore();
+    btn.textContent = orig; btn.disabled = false;
+  }
+}
+async function pubPrint() {
+  const restore = await pubPrepareFullCapture();
+  if (!restore) { window.print(); return; }
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    window.removeEventListener('afterprint', finish);
+    restore();
+  };
+  window.addEventListener('afterprint', finish);
+  setTimeout(finish, 5000); // 部分瀏覽器 afterprint 不可靠，逾時恢復搜尋畫面
+  window.print();
+}
+
 load();
 </script>
 </body>

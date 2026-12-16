@@ -1360,7 +1360,7 @@ async function loadFromFirebase() {
     }
     toast('載入中…');
     const snap = await _fbDb.collection('price_board').doc('current').get();
-    if (!snap.exists) { toast('雲端尚無資料'); return; }
+    if (!snap.exists) { toast('雲端尚無資料'); return false; }
     const d = snap.data();
     if (d.items)        state.items        = d.items;
     if (d.meta)         state.meta         = d.meta;
@@ -1369,7 +1369,8 @@ async function loadFromFirebase() {
     if (d.lastPrices)   state.lastPrices   = d.lastPrices;
     _setStore('cxnc_state', JSON.stringify(state));
     setTimeout(() => { fillMeta(); renderPriceView(); toast('✓ 已從雲端載入'); }, 200);
-  } catch(e) { toast('載入失敗：' + e.message); }
+    return true;
+  } catch(e) { toast('載入失敗：' + e.message); return false; }
 }
 
 // ── Firebase 發布 ────────────────────────────────────────────────────────────
@@ -1476,14 +1477,8 @@ function importBackup() {
     reader.readAsText(file);
     document.body.removeChild(input);
   };
+  input.oncancel = () => { if (document.body.contains(input)) document.body.removeChild(input); };
   input.click();
-  // 如果 1 秒後沒有選到檔案，改用貼上方式
-  setTimeout(() => {
-    if (document.body.contains(input)) {
-      document.body.removeChild(input);
-      importByPaste();
-    }
-  }, 3000);
 }
 
 function importByPaste() {
@@ -1495,8 +1490,11 @@ function importByPaste() {
 function applyBackup(text, name) {
   try {
     const data = JSON.parse(text);
-    if (!data.items) { toast('備份格式錯誤'); return; }
-    if (!confirm(`匯入 ${name}？目前的設定將被覆蓋。`)) return;
+    if (!data.items) { toast('備份格式錯誤'); return false; }
+    const _dirtyN = (window.__OPT && window.__OPT.dirty) ? window.__OPT.dirty.size : 0;
+    if (!confirm(_dirtyN
+      ? `⚠ 你有 ${_dirtyN} 項未儲存變更，匯入 ${name} 將覆蓋目前畫面資料，未儲存變更會遺失。確定匯入？（匯入後 8 秒內可按「復原」）`
+      : `匯入 ${name}？將覆蓋目前畫面資料。確定匯入？（匯入後 8 秒內可按「復原」）`)) return false;
     state.items        = data.items        || state.items;
     state.meta         = data.meta         || state.meta;
     state.history      = data.history      || [];
@@ -1508,7 +1506,8 @@ function applyBackup(text, name) {
       renderPriceView();
       toast('✓ 備份匯入成功');
     }, 200);
-  } catch(e) { toast('匯入失敗：' + e.message); }
+    return true;
+  } catch(e) { toast('匯入失敗：' + e.message); return false; }
 }
 
 // ╔══════════════════════════════════════════════════════╗
@@ -2153,8 +2152,32 @@ function installWraps(){
   var _pub=window.publishToFirebase;
   window.publishToFirebase=async function(){await _pub();var st=$('pub-status');
     if(st&&/成功/.test(st.textContent)){OPT.lastPub=new Date().toISOString();localStorage.setItem('cx_opt_lastPub',OPT.lastPub);clearDirty()}updateStatus()};
-  ['loadFromFirebase','applyBackup'].forEach(function(n){var o=window[n];if(!o)return;
-    window[n]=function(){var r=o.apply(this,arguments);setTimeout(clearDirty,600);return r}});
+  function overwriteSnap(){return{state:snapState(),dirty:Array.from(OPT.dirty),
+    lastSave:OPT.lastSave,lastPub:OPT.lastPub,
+    lsSave:localStorage.getItem('cx_opt_lastSave'),lsPub:localStorage.getItem('cx_opt_lastPub')}}
+  function overwriteRestore(snap){var d=JSON.parse(snap.state);
+    state.items=d.items;state.meta=d.meta;state.history=d.history;
+    state.priceHistory=d.priceHistory;state.lastPrices=d.lastPrices;
+    if(typeof _setStore==='function')_setStore('cxnc_state',JSON.stringify(state));
+    OPT.dirty=new Set(snap.dirty);OPT.lastSave=snap.lastSave;OPT.lastPub=snap.lastPub;
+    if(snap.lsSave==null)localStorage.removeItem('cx_opt_lastSave');else localStorage.setItem('cx_opt_lastSave',snap.lsSave);
+    if(snap.lsPub==null)localStorage.removeItem('cx_opt_lastPub');else localStorage.setItem('cx_opt_lastPub',snap.lsPub);
+    fillMeta();renderPriceView();try{renderHistory()}catch(e){}
+    OPT.dirty.forEach(function(id){var tr=document.querySelector('tr[data-id="'+id+'"]');if(tr)tr.classList.add('opt-dirty')});
+    updateStatus();toast('已復原到覆蓋前資料')}
+  /* confirmMsg=null 表示原函式自帶 confirm（applyBackup），wrapper 不重複確認 */
+  function wrapOverwrite(name,label,confirmMsg){var o=window[name];if(!o)return;
+    window[name]=async function(){
+      if(confirmMsg&&!confirm(confirmMsg()))return false;
+      var before=overwriteSnap();
+      var ok=await o.apply(this,arguments);
+      if(ok){clearDirty();showUndo(label,function(){overwriteRestore(before)})}
+      else updateStatus();
+      return ok}}
+  wrapOverwrite('loadFromFirebase','已從雲端載入',function(){return OPT.dirty.size
+    ?'⚠ 你有 '+OPT.dirty.size+' 項未儲存變更，從雲端載入將覆蓋目前畫面資料，未儲存變更會遺失。確定載入？（載入後 8 秒內可按「復原」）'
+    :'從雲端載入？將覆蓋目前畫面資料。確定載入？（載入後 8 秒內可按「復原」）'});
+  wrapOverwrite('applyBackup','已匯入備份',null);
   wrapUndo('deleteItem','已刪除品項');
   wrapUndo('deletePriceSnapshot','已刪除快照');
   wrapUndo('deleteHistory','已刪除紀錄');
