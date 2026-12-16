@@ -103,6 +103,53 @@ button{cursor:pointer;border:none;border-radius:5px;font-family:inherit;font-wei
 
 .loading{text-align:center;padding:30px;color:#aaa;font-size:13px}
 
+/* ── quote 優化層 ── */
+.opt-searchbar{position:sticky;top:var(--opt-toolbar-h,54px);z-index:90;background:#fff;border-bottom:1px solid #dde8dd;padding:8px 16px;display:flex;flex-direction:column;gap:7px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.opt-search-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#opt-search{flex:1 1 180px;min-width:140px;border:1px solid #b9d2d2;border-radius:6px;padding:9px 10px;font-size:15px;font-family:inherit}
+.opt-clear{background:#eef5f5;color:#1a6a6a;border:1px solid #b9d2d2;padding:8px 12px}
+#opt-search-count{font-size:12px;color:#666;font-weight:700;white-space:nowrap}
+.opt-only{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#1a6a6a;cursor:pointer;padding:7px 10px;border:1px solid #b9d2d2;border-radius:6px;background:#f4fafa}
+.opt-only input{width:18px;height:18px;accent-color:#1a6a6a}
+.opt-allbtn{background:#1a6a6a;color:#fff;padding:8px 12px}
+.opt-allbtn.none{background:#fff;color:#1a6a6a;border:1px solid #b9d2d2}
+#opt-progress-text{font-size:13px;font-weight:900;color:#1a6a6a;white-space:nowrap}
+.opt-progress-wrap{height:8px;background:#e3eeee;border-radius:99px;overflow:hidden}
+#opt-progress{height:100%;width:0;background:#1a6a6a;border-radius:99px;transition:width .15s}
+.opt-chips{display:flex;gap:6px;flex-wrap:wrap}
+.opt-chip{background:#eef5f5;color:#1a6a6a;border:1px solid #b9d2d2;padding:7px 11px;border-radius:99px}
+.opt-chip:hover{background:#dceeee}
+.col-top{top:calc(var(--opt-toolbar-h,54px) + var(--opt-search-h,96px))}
+.cat-block{scroll-margin-top:calc(var(--opt-toolbar-h,54px) + var(--opt-search-h,96px) + 8px)}
+.cat-block.opt-collapsed .item-row{display:none}
+body.opt-searching .cat-block.opt-collapsed .item-row{display:grid}
+.opt-hide{display:none!important}
+.cat-hdr{cursor:pointer;flex-wrap:wrap}
+.cat-batch input{width:58px;font-size:11px;font-family:inherit;padding:3px 4px;border:none;border-radius:3px;background:rgba(255,255,255,.92);color:#333}
+.item-row{grid-template-columns:34px 1fr 56px 62px 62px;min-height:44px;cursor:pointer}
+.item-row.cut{grid-template-columns:34px 1fr 44px 38px 36px 36px 62px}
+.item-row.cut.whole{grid-template-columns:34px 1fr 44px 56px 70px}
+.item-row.fixedmode{grid-template-columns:34px 1fr 48px 52px 44px 58px}
+.item-cb{width:24px;height:24px;accent-color:#1a6a6a;cursor:pointer}
+.item-row input,.item-row select{cursor:auto;min-height:34px}
+.opt-badge{display:inline-block;font-size:10px;font-weight:900;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.opt-badge-manual{background:#fff3cd;color:#8a6100;border:1px solid #e6c65c}
+.opt-badge-zero{background:#fdecea;color:#b42318;border:1px solid #f0b8b2}
+.opt-restore{font-size:10px;padding:2px 5px;margin-left:4px;background:#e8f5f5;color:#1a6a6a;border:1px solid #b9d2d2}
+.settings-bar input[type=text]{flex:1 1 150px;min-width:120px;padding:8px 10px;font-size:14px}
+#opt-prefs-note{font-size:11px;color:#b45309;font-weight:700}
+.opt-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:300;background:#173f3f;color:#fff;border-radius:8px;padding:10px 12px;display:none;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:92vw;font-size:13px;font-weight:700}
+.opt-toast button{background:#fff;color:#173f3f}
+.opt-error{grid-column:1/-1;margin:18px;padding:22px 18px;background:#fff;border:1px solid #f0b8b2;border-radius:8px;color:#7a271a;text-align:center;font-size:14px;line-height:1.8}
+.opt-error button{background:#1a6a6a;color:#fff;padding:9px 22px;font-size:14px;margin-top:8px}
+@media(max-width:700px){
+  .opt-searchbar{padding:8px 10px}
+  .settings-bar{padding:8px 10px}
+  .item-row{grid-template-columns:34px 1fr 52px 58px 58px;padding:5px 6px}
+  .item-row.cut{grid-template-columns:34px 1fr 42px 36px 34px 34px 56px}
+  .item-row.cut.whole{grid-template-columns:34px 1fr 42px 52px 62px}
+  .item-row.fixedmode{grid-template-columns:34px 1fr 46px 50px 42px 54px}
+}
 
 </style>
 </head>
@@ -116,7 +163,10 @@ button{cursor:pointer;border:none;border-radius:5px;font-family:inherit;font-wei
     <button class="btn-w" onclick="showPreview()">👁 預覽</button>
     <button class="btn-g" id="xls-btn" onclick="exportQuoteExcel(false)">📊 Excel(KG)</button>
     <button class="btn-g" id="xls-jin-btn" onclick="exportQuoteExcel(true)" style="background:#c0392b">📊 Excel(台斤)</button>
-    <button class="btn-g" onclick="downloadQuote()">📷 下載</button>
+    <button class="btn-g" id="dl-btn" onclick="downloadQuote()">📷 下載</button>
+    <button class="btn-w" id="share-img-btn" onclick="shareQuoteImage()">📤 分享圖片</button>
+    <button class="btn-w" id="share-xls-btn" onclick="shareQuoteExcel(false)">📤 分享Excel(KG)</button>
+    <button class="btn-w" id="share-xls-jin-btn" onclick="shareQuoteExcel(true)">📤 分享Excel(台斤)</button>
   </div>
 </div>
 
@@ -124,10 +174,36 @@ button{cursor:pointer;border:none;border-radius:5px;font-family:inherit;font-wei
 <div class="settings-bar">
   <label style="font-size:14px;margin-right:6px">報價日期</label>
   <input type="date" id="q-date" style="font-size:18px;padding:8px 12px;width:210px;font-weight:700">
+  <label style="font-size:14px">客戶</label>
+  <input type="text" id="q-customer" value="" placeholder="新客戶名稱（帶入檔名/報價單）" oninput="optSaveMeta()">
+  <label style="font-size:14px">備註</label>
+  <input type="text" id="q-note" value="" placeholder="備註（顯示在報價單）" oninput="optSaveMeta()">
   <span id="count-display" style="margin-left:auto;font-size:15px;font-weight:900;color:#1a6a6a"></span>
-  <input type="hidden" id="q-customer" value="">
-  <input type="hidden" id="q-note" value="">
+  <span id="opt-prefs-note"></span>
 </div>
+
+<!-- 搜尋/篩選/進度（優化層，固定在工具列下方） -->
+<div class="opt-searchbar" id="opt-searchbar">
+  <div class="opt-search-row">
+    <input type="text" id="opt-search" placeholder="搜尋品名…" oninput="optApplyFilter()">
+    <button class="opt-clear" onclick="optClearSearch()">清除</button>
+    <span id="opt-search-count"></span>
+    <label class="opt-only"><input type="checkbox" id="opt-only-checked" onchange="optToggleOnlyChecked(this.checked)">只看已勾</label>
+    <button class="opt-allbtn" onclick="optSelectAll(true)" title="勾選全部售價大於0的品項">全選</button>
+    <button class="opt-allbtn none" onclick="optSelectAll(false)" title="取消全部勾選">全不選</button>
+    <span id="opt-progress-text"></span>
+  </div>
+  <div class="opt-chips">
+    <button class="opt-chip" onclick="optJumpCat('c4')">🔪 截切 <span id="opt-chip-c4"></span></button>
+    <button class="opt-chip" onclick="optJumpCat('c1')">🥬 葉菜 <span id="opt-chip-c1"></span></button>
+    <button class="opt-chip" onclick="optJumpCat('c2')">🍈 瓜果 <span id="opt-chip-c2"></span></button>
+    <button class="opt-chip" onclick="optJumpCat('c3')">🍄 菇與其他 <span id="opt-chip-c3"></span></button>
+    <span style="font-size:11px;color:#999;align-self:center">點分類標題可摺疊；點整列可勾選</span>
+  </div>
+  <div class="opt-progress-wrap"><div id="opt-progress"></div></div>
+</div>
+<div class="opt-toast" id="opt-toast"><span id="opt-toast-text"></span><button onclick="optUndoBatch()">復原</button><button onclick="optHideToast()">✕</button></div>
+
 
 <!-- 三欄 -->
 <div class="grid" id="grid-container">
@@ -140,6 +216,8 @@ button{cursor:pointer;border:none;border-radius:5px;font-family:inherit;font-wei
     <div class="preview-toolbar">
       <span style="font-weight:800">報價單預覽</span>
       <div style="display:flex;gap:8px">
+        <button class="btn-w btn-sm" onclick="shareQuoteImage()">📤 分享圖片</button>
+        <button class="btn-w btn-sm" onclick="downloadQuote()">📷 下載</button>
         <button class="btn-w btn-sm" onclick="printPreview()">🖨 列印</button>
         <button class="btn-w btn-sm" onclick="closePreview()">✕ 關閉</button>
       </div>
@@ -169,6 +247,436 @@ button{cursor:pointer;border:none;border-radius:5px;font-family:inherit;font-wei
     </div>
   </div>
 </div>
+
+
+<script>
+/* ── quote 優化層 ─────────────────────────────────────────────────────────
+   只做介面/狀態/匯出流程；算法公式與 calcSell 在主 script 逐字未改。
+   Firebase 只讀 price_board/current（主 script load），此層不寫回。 */
+let manualPrices = {};   // 手動算法的售價（帶入 admin price，可現場改）
+let prevTypes = {};      // 切到手動前的算法，給「↩公式」還原
+let optCollapsed = {};   // 分類摺疊狀態
+let optOnlyChecked = false;
+let optBatchUndo = null;
+let optToastTimer = null;
+let optPrefsSavedDate = '';
+const OPT_TYPE_LABELS = {
+  'progressive': '累進1.3', 'progressive-20': '累進1.2', 'progressive-15': '累進1.15',
+  'retail-progressive': '散售累進', 'retail-13': '散售1.3', 'fixed': '加元', 'manual': '手動'
+};
+
+function optEsc(v) {
+  return String(v === undefined || v === null ? '' : v)
+    .replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// 台灣日期（Asia/Taipei），不用 UTC，避免清晨日期差一天
+function optTaiwanToday(d) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(d || new Date());
+  const g = t => (parts.find(p => p.type === t) || {}).value || '';
+  return g('year') + '-' + g('month') + '-' + g('day');
+}
+function optDateDisplay(ymd) {
+  const p = String(ymd || optTaiwanToday()).split('-');
+  return p[0] + '年' + Number(p[1]) + '月' + Number(p[2]) + '日';
+}
+function optQuoteDate() {
+  const el = document.getElementById('q-date');
+  return (el && el.value) || optTaiwanToday();
+}
+function optSanitizeFilenamePart(v) {
+  return String(v || '').trim().replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').slice(0, 40);
+}
+function optQuoteFilename(ext, useTaijin) {
+  const el = document.getElementById('q-customer');
+  const cust = optSanitizeFilenamePart(el ? el.value : '');
+  return '採鮮報價單' + (cust ? '_' + cust : '') + '_' + optQuoteDate()
+    + (useTaijin ? '_台斤' : '') + '.' + ext;
+}
+
+function optIsCut(item) { return item.cat === 'c4' && !!item.srcId; }
+// 顯示口徑：上架中且（admin 售價>0 或截切品項）；截切原料未定價也顯示，不消失
+function optIsDisplayed(item) {
+  return item.visible !== false && (calcSell(item) > 0 || optIsCut(item));
+}
+function optDisplayedItems() { return allItems.filter(optIsDisplayed); }
+// 匯出口徑（預覽/PNG/Excel/列印一致）：已勾且目前售價>0
+function optExportableItems() {
+  return optDisplayedItems().filter(i => checked[i.id] && quotePrice(i) > 0);
+}
+function optZeroExcludedCount() {
+  return optDisplayedItems().filter(i => checked[i.id] && quotePrice(i) <= 0).length;
+}
+function optUnpricedCutCount() {
+  return optDisplayedItems().filter(i => optIsCut(i) && quotePrice(i) <= 0).length;
+}
+function optIsManualMark(item) {
+  return override[item.id] !== undefined || (!optIsCut(item) && types[item.id] === 'manual');
+}
+
+// 第一次進來帶入 admin 設定：成本、算法、加元額 markup、手動價 price
+function optInitItemState(item) {
+  if (checked[item.id] === undefined) checked[item.id] = calcSell(item) > 0;
+  if (costs[item.id] === undefined) costs[item.id] = effCost(item);
+  const validTypes = ['progressive','progressive-20','progressive-15','retail-progressive','retail-13','fixed','manual'];
+  if (!validTypes.includes(types[item.id]))
+    types[item.id] = validTypes.includes(item.type) ? item.type : 'progressive';
+  if (fixedAdd[item.id] === undefined && item.type === 'fixed')
+    fixedAdd[item.id] = Number(item.markup) || 0;
+  if (manualPrices[item.id] === undefined && item.type === 'manual')
+    manualPrices[item.id] = Number(item.price) || 0;
+}
+
+function optUpdateRowMarks(item, sp) {
+  const row = document.querySelector('.item-row[data-id="' + item.id + '"]');
+  if (!row) return;
+  const manual = optIsManualMark(item);
+  const unpriced = optIsCut(item) && sp <= 0;
+  const set = (id, show) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = show ? 'inline-block' : 'none';
+  };
+  set('mb-' + item.id, manual);
+  set('rb-' + item.id, manual);
+  set('ub-' + item.id, unpriced);
+  set('zb-' + item.id, !unpriced && sp <= 0);
+  row.classList.toggle('zero', sp <= 0);
+  const cb = row.querySelector('.item-cb');
+  if (cb) {
+    cb.disabled = unpriced && !checked[item.id];
+    cb.checked = !!checked[item.id];
+    cb.title = unpriced ? '原料未定價，售價0不列入報價；可手打售價' : '';
+  }
+  const p = document.getElementById('p-' + item.id);
+  if (p) p.disabled = unpriced ? false : !checked[item.id];
+}
+
+// 即時重算全部售價（截切跟著原料連動），不重繪、不丟捲動/焦點
+function optSyncPrices(focusedPriceId) {
+  allItems.forEach(it => {
+    const sp = quotePrice(it);
+    prices[it.id] = sp;
+    if (it.id !== focusedPriceId) {
+      const inp = document.getElementById('p-' + it.id);
+      if (inp) inp.value = sp || '';
+    }
+    optUpdateRowMarks(it, sp);
+  });
+  updateTotal();
+  syncGlobalCheckbox();
+  optApplyFilter();
+}
+function optAfterRender() {
+  optDisplayedItems().forEach(i => optUpdateRowMarks(i, quotePrice(i)));
+  updateTotal();
+  syncGlobalCheckbox();
+  optApplyFilter();
+  optUpdateStickyOffsets();
+}
+function optRenderPreserveScroll(focusId) {
+  const y = window.scrollY || 0;
+  render();
+  if (window.scrollTo) window.scrollTo(0, y);
+  if (focusId) {
+    const el = document.getElementById(focusId);
+    if (el && el.focus) el.focus();
+  }
+  optUpdateStickyOffsets();
+}
+
+// ── 搜尋/篩選/分類 ──
+function optApplyFilter() {
+  const input = document.getElementById('opt-search');
+  const q = (input ? input.value : '').trim().toLowerCase();
+  if (document.body && document.body.classList)
+    document.body.classList.toggle('opt-searching', !!q || optOnlyChecked);
+  let visible = 0;
+  document.querySelectorAll('.item-row').forEach(row => {
+    const id = row.dataset.id;
+    const match = (!q || String(row.dataset.name || '').includes(q))
+      && (!optOnlyChecked || !!checked[id]);
+    row.classList.toggle('opt-hide', !match);
+    if (match) visible++;
+  });
+  document.querySelectorAll('.cat-block').forEach(block => {
+    const any = Array.from(block.querySelectorAll('.item-row'))
+      .some(r => !r.classList.contains('opt-hide'));
+    block.classList.toggle('opt-hide', !any);
+  });
+  document.querySelectorAll('.col').forEach(col => {
+    const any = Array.from(col.querySelectorAll('.cat-block'))
+      .some(b => !b.classList.contains('opt-hide'));
+    col.classList.toggle('opt-hide', !any);
+  });
+  const count = document.getElementById('opt-search-count');
+  if (count) count.textContent = (q || optOnlyChecked) ? '符合 ' + visible + ' 項' : '共 ' + visible + ' 項';
+  ['c4','c1','c2','c3'].forEach(catId => {
+    const chip = document.getElementById('opt-chip-' + catId);
+    if (!chip) return;
+    const items = optDisplayedItems().filter(i => i.cat === catId);
+    const sel = items.filter(i => checked[i.id] && quotePrice(i) > 0).length;
+    chip.textContent = items.length ? '(' + sel + '/' + items.length + ')' : '';
+  });
+}
+function optClearSearch() {
+  const input = document.getElementById('opt-search');
+  if (input) { input.value = ''; if (input.focus) input.focus(); }
+  optApplyFilter();
+}
+function optToggleOnlyChecked(v) { optOnlyChecked = !!v; optApplyFilter(); }
+function optSelectAll(v) {
+  optDisplayedItems().forEach(item => {
+    checked[item.id] = !!v && quotePrice(item) > 0; // 未定價截切/售價0不勾
+  });
+  savePrefs();
+  optRenderPreserveScroll();
+}
+function optToggleCat(catId, ev) {
+  if (ev && ev.target && ev.target.closest && ev.target.closest('.cat-batch')) return;
+  optCollapsed[catId] = !optCollapsed[catId];
+  const block = document.querySelector('.cat-block[data-cat="' + catId + '"]');
+  if (block) block.classList.toggle('opt-collapsed', !!optCollapsed[catId]);
+  const arrow = document.getElementById('opt-arrow-' + catId);
+  if (arrow) arrow.textContent = optCollapsed[catId] ? '▸' : '▾';
+  savePrefs();
+}
+function optJumpCat(catId) {
+  const input = document.getElementById('opt-search');
+  if (input) input.value = '';
+  optOnlyChecked = false;
+  const only = document.getElementById('opt-only-checked');
+  if (only) only.checked = false;
+  optCollapsed[catId] = false;
+  savePrefs();
+  optRenderPreserveScroll();
+  const block = document.querySelector('.cat-block[data-cat="' + catId + '"]');
+  if (block && block.scrollIntoView) block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── 現場輸入（oninput 即時重算） ──
+function optCostInput(id, val) {
+  costs[id] = Number(val) || 0;
+  if (types[id] !== 'manual') delete override[id];
+  savePrefs();
+  optSyncPrices();
+}
+function optFixedInput(id, val) {
+  fixedAdd[id] = Number(val) || 0;
+  delete override[id];
+  savePrefs();
+  optSyncPrices();
+}
+function optCutInput(id, key, val) {
+  if (!cutP[id]) cutP[id] = {};
+  cutP[id][key] = Number(val) || 0;
+  delete override[id];
+  savePrefs();
+  optSyncPrices();
+}
+function optPriceInput(id, val) {
+  const item = allItems.find(i => i.id === id);
+  if (item && !optIsCut(item) && types[id] === 'manual') {
+    manualPrices[id] = Number(val) || 0;
+  } else {
+    override[id] = Number(val) || 0;
+    if (item && optIsCut(item) && Number(val) > 0) checked[id] = true; // 未定價截切手打價後自動勾選
+  }
+  savePrefs();
+  optSyncPrices(id);
+  if (item && checked[id]) {
+    const row = document.querySelector('.item-row[data-id="' + id + '"]');
+    if (row) {
+      row.classList.add('checked');
+      row.querySelectorAll('input:not(.item-cb), select').forEach(el => { el.disabled = false; });
+    }
+  }
+}
+function optPriceBlur(id, el) {
+  if (el && el.value === '') {
+    if (types[id] !== 'manual') delete override[id];
+    savePrefs();
+    optSyncPrices();
+  }
+}
+// 還原公式價：清手打覆寫；手動算法切回切換前算法（或 admin 算法/累進1.3）
+function optRestorePrice(id) {
+  const item = allItems.find(i => i.id === id);
+  delete override[id];
+  if (types[id] === 'manual') {
+    types[id] = (prevTypes[id] && prevTypes[id] !== 'manual') ? prevTypes[id]
+      : (item && item.type && item.type !== 'manual' ? item.type : 'progressive');
+    delete prevTypes[id];
+  }
+  if (item && optIsCut(item) && quotePrice(item) <= 0) checked[id] = false;
+  savePrefs();
+  optRenderPreserveScroll();
+}
+function optTypeChange(id, val) {
+  const item = allItems.find(i => i.id === id);
+  const old = types[id];
+  if (val === 'manual') {
+    if (old && old !== 'manual') prevTypes[id] = old;
+    if (manualPrices[id] === undefined)
+      manualPrices[id] = (item && item.type === 'manual')
+        ? (Number(item.price) || 0)
+        : (Number(prices[id]) || Number(item && item.price) || 0);
+  }
+  if (val === 'fixed' && fixedAdd[id] === undefined)
+    fixedAdd[id] = (item && item.type === 'fixed')
+      ? (Number(item.markup) || 0)
+      : Math.max(0, (Number(prices[id]) || 0) - (Number(costs[id]) || 0));
+  types[id] = val;
+  delete override[id];
+  savePrefs();
+  optRenderPreserveScroll('ts-' + id);
+}
+
+// ── 分類批次（確認/影響項數/復原在主 script applyCatType） ──
+function optBatchScope(catId) {
+  return allItems.filter(i => i.cat === catId && optIsDisplayed(i) && !optIsCut(i));
+}
+function optSnapshotState() {
+  return JSON.parse(JSON.stringify({ types, fixedAdd, override, manualPrices, prevTypes }));
+}
+function optApplyBatchState(catId, t, amount) {
+  const scope = optBatchScope(catId);
+  const snapshot = optSnapshotState();
+  scope.forEach(item => {
+    const id = item.id;
+    if (t === 'manual') {
+      if (types[id] && types[id] !== 'manual') prevTypes[id] = types[id];
+      if (item.type === 'manual') manualPrices[id] = Number(item.price) || 0;
+      else manualPrices[id] = quotePrice(item); // 批次手動以目前售價為準（同確認文案）
+    }
+    if (t === 'fixed') {
+      if (amount !== null && amount !== undefined && amount !== '')
+        fixedAdd[id] = Number(amount) || 0;
+      else if (fixedAdd[id] === undefined)
+        fixedAdd[id] = item.type === 'fixed'
+          ? (Number(item.markup) || 0)
+          : Math.max(0, quotePrice(item) - (Number(costs[id]) || 0));
+    }
+    types[id] = t;
+    delete override[id];
+  });
+  return { count: scope.length, snapshot };
+}
+function optShowToast(msg) {
+  const toast = document.getElementById('opt-toast');
+  const text = document.getElementById('opt-toast-text');
+  if (text) text.textContent = msg;
+  if (toast) toast.style.display = 'flex';
+  if (optToastTimer) clearTimeout(optToastTimer);
+  optToastTimer = setTimeout(optHideToast, 10000);
+}
+function optHideToast() {
+  const toast = document.getElementById('opt-toast');
+  if (toast) toast.style.display = 'none';
+  if (optToastTimer) { clearTimeout(optToastTimer); optToastTimer = null; }
+}
+function optUndoBatch() {
+  if (!optBatchUndo) return;
+  types = optBatchUndo.types || {};
+  fixedAdd = optBatchUndo.fixedAdd || {};
+  override = optBatchUndo.override || {};
+  manualPrices = optBatchUndo.manualPrices || {};
+  prevTypes = optBatchUndo.prevTypes || {};
+  optBatchUndo = null;
+  optHideToast();
+  savePrefs();
+  optRenderPreserveScroll();
+}
+
+// ── 匯出摘要/分享 ──
+function optExportSummaryText(kind, useTaijin, filename) {
+  const custEl = document.getElementById('q-customer');
+  const noteEl = document.getElementById('q-note');
+  const customer = custEl ? custEl.value.trim() : '';
+  const note = noteEl ? noteEl.value.trim() : '';
+  const isExcel = kind.indexOf('excel') >= 0;
+  const unit = isExcel
+    ? (useTaijin ? '台斤（/KG 價格×0.6 改/斤、克數改半斤、固定包裝不變）' : 'KG')
+    : '圖片（KG 原價）';
+  const lines = [
+    (kind.indexOf('share') === 0 ? '分享' : '匯出') + (isExcel ? ' Excel' : '圖片') + '前確認',
+    '客戶：' + (customer || '（未填）'),
+  ];
+  if (note) lines.push('備註：' + note);
+  lines.push('報價日期：' + optDateDisplay(optQuoteDate()));
+  lines.push('品項：' + optExportableItems().length + ' 項');
+  lines.push('售價0排除：' + optZeroExcludedCount() + ' 項');
+  const unpriced = optUnpricedCutCount();
+  if (unpriced) lines.push('截切原料未定價未列入：' + unpriced + ' 項');
+  lines.push('單位：' + unit);
+  lines.push('檔名：' + filename);
+  return lines.join('\n');
+}
+function optConfirmExport(kind, useTaijin, filename) {
+  return confirm(optExportSummaryText(kind, useTaijin, filename) + '\n\n確定繼續嗎？');
+}
+function optCanShareFiles(blob, filename, mime) {
+  try {
+    if (!navigator.share || typeof File === 'undefined') return false;
+    const file = new File([blob], filename, { type: mime });
+    return !navigator.canShare || navigator.canShare({ files: [file] });
+  } catch (e) { return false; }
+}
+// navigator.share 優先；不支援/失敗（使用者取消除外）改下載
+async function optShareOrDownload(blob, filename, mime, share) {
+  if (share && optCanShareFiles(blob, filename, mime)) {
+    try {
+      const file = new File([blob], filename, { type: mime });
+      await navigator.share({ files: [file], title: '採鮮報價單', text: filename });
+      return 'shared';
+    } catch (e) {
+      if (e && e.name === 'AbortError') return 'cancelled';
+      // 分享失敗改走下載
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 1000);
+  return 'downloaded';
+}
+function shareQuoteImage() { return downloadQuote({ share: true, btnId: 'share-img-btn' }); }
+function shareQuoteExcel(useTaijin) {
+  return exportQuoteExcel(useTaijin, {
+    share: true, btnId: useTaijin ? 'share-xls-jin-btn' : 'share-xls-btn'
+  });
+}
+
+function optSaveMeta() { savePrefs(); }
+function optUpdateStickyOffsets() {
+  try {
+    const toolbar = document.querySelector('.toolbar');
+    const bar = document.getElementById('opt-searchbar');
+    if (toolbar && toolbar.offsetHeight)
+      document.documentElement.style.setProperty('--opt-toolbar-h', toolbar.offsetHeight + 'px');
+    if (bar && bar.offsetHeight)
+      document.documentElement.style.setProperty('--opt-search-h', bar.offsetHeight + 'px');
+  } catch (e) {}
+}
+function optLoadError(msg) {
+  const container = document.getElementById('grid-container');
+  if (container) container.innerHTML =
+    '<div class="opt-error">⚠️ 載入失敗：' + optEsc(msg)
+    + '<br>請檢查網路後重試（不會改動任何資料）。<br>'
+    + '<button onclick="load()">↻ 重試</button></div>';
+  optUpdateStickyOffsets();
+}
+function optInitQuote() {
+  const dateEl = document.getElementById('q-date');
+  if (dateEl) dateEl.value = optTaiwanToday();
+  loadPrefs();
+  optUpdateStickyOffsets();
+  if (window.addEventListener) window.addEventListener('resize', optUpdateStickyOffsets);
+  optApplyFilter();
+}
+</script>
 
 <script>
 const QR_B64 = 'iVBORw0KGgoAAAANSUhEUgAAALMAAACzCAMAAAD1yt3BAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAMAUExURf////39/bGxsQAAABUVFdXV1evr69zc3OHh4fn5+fLy8t/f397e3u3t7d3d3f7+/uXl5ejo6Pz8/Onp6ePj4/v7+/b29r6+vgUFBQsLC87OzszMzAMDA/Dw8AEBAdra2gwMDBMTE0tLS5KSkl5eXm9vb/j4+JeXlx8fH/X19Q0NDdnZ2dHR0REREerq6kdHR46OjllZWWlpaff395GRkRcXF/Hx8bKyss/Pz+/v7x0dHTQ0NBYWFnR0dBoaGhkZGVdXV0RERKCgoCMjIykpKcTExDIyMiAgIO7u7qGhoWBgYCsrK2NjY25ublhYWBwcHOzs7MrKyiYmJl9fX1xcXCEhIeTk5AoKCouLi2FhYYiIiPT09AgICENDQ8jIyMnJySgoKA4ODj09PQYGBgICAlZWVq6urhQUFAcHB9PT0yoqKmRkZBsbG+Dg4A8PD7m5uXFxcUJCQs3Nzfr6+tjY2MHBwS0tLScnJ1tbWzU1NUpKSsDAwGdnZ3l5eaKiogQEBJycnE5OTn5+fjw8PC4uLmVlZRAQEBgYGKmpqdvb24SEhD4+PkVFRXV1dTY2NmJiYkxMTDc3N8LCwj8/P9bW1hISEm1tbZWVlaSkpKOjo6qqqq+vr0lJSb+/v6ioqAkJCTg4OGZmZi8vL6ampkFBQbS0tIKCglNTU1paWlRUVPPz82xsbHh4eOfn5yQkJKysrI+Pj4qKiomJicbGxri4uKenp4WFhdLS0kZGRoGBgWhoaNTU1K2trVJSUiIiIqWlpXp6eo2Njbu7uzMzM09PT319fWtra6urqzk5OcXFxbq6uoODg5qamn9/f3Z2dp6entfX1+Li4pmZmSwsLDAwMHd3d2pqajExMXt7e7a2tkBAQJ+fn+bm5oeHh3Nzczo6OkhISIaGhsPDw7CwsICAgMfHx1VVVbW1tbOzs7e3t5ubm5iYmJOTk5CQkDs7O1FRUZaWloyMjHBwcLy8vJ2dnXJycnx8fCUlJR4eHk1NTb29vcvLy11dXZSUlNDQ0AAAAGwATrMAAAEAdFJOU////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wBT9wclAAAACXBIWXMAACHVAAAh1QEEnLSdAAAQiElEQVR4Xu2d3ZHrOA6FVXXfnYBjcBB6UwwOTW9OxA9yBq5yCo5jcc4BJVCk6J923+2Z6e9ucSCIFGEIJEhZ7e1++eWXX3755XuY/mxy2HkdMOx2dshCpURi5wZX1EURRNDo+U9WccXe62xhnTo46nYsg0gGir0VR527W3GSeLXioGpSJNi+wdLzClyxzfyBcaCPuNjsxiw2Xwubj1Zk1ZwRB032XnPFIy8DrxoNDSJp+HkIfka15PJHXgZ1T/vJJqmXy+FgohW3rk/i3c+Z2HejlbvufDicu8nEPVqcu8HEcal2ctEv3sbrZqRBcD6dbvYvL+4HP7sZWF8g3eDzfd2tFfezn6317Kf8qMDv39EP19ipE8OVYu9aApP2Hbp2xWURifvDjwoYbH/+pNsY0Rk/qKBxkoJjBT8RLzFmgwuEMSjWFXDc6tnd5UcR6s9+UIMVNi6tMYjz05s2bziDsMKmzWlU1NAt9IMVshk1SptPdnx7aHMWTisU0n4Qob5l82ZLsJ8wg04od9MkXWKCYpimeRRNU5bZeN33bb5JHtJgBSn4t1oyKYuQpYkn7GE2UQmb5ZK7eV23ecAATaTPIZ0fRKiXn32kzlC5FRtBCTGLDYqKDYKccvYWKgGkZB/lBSmf8XP0MrgGLcVIUELM5g2KGoNEeZDaUA2S24z0GZE9z/iZYuBC7bt+DjZrvUEtqvlcgWO3mWJANZ7xM8WAbN5oGTIEomBA6zRl2sc8cGL3UYnp5cgLsZMYD3WbdeV3/CwTNj/tV+F1Wza/7+cyNi6X89gdLxc7b0VK6/3l4kNO7OzcrjudL2aWiVN3Y4sFXvcv+bm1fg6EPBjiOYDjb/Jz0XJJ2BT91DfY/L6fi9h43c9xfl7A8d/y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';
@@ -290,6 +798,7 @@ function quotePrice(item, depth) {
 
   const cost = Number(costs[item.id]) || 0;
   const t    = types[item.id] || 'progressive';
+  if (t === 'manual') return Number(manualPrices[item.id] !== undefined ? manualPrices[item.id] : item.price) || 0;
   if (!cost) return 0;
   if (t === 'progressive')        return cost + progressiveAddon(cost, 0.30, 100);
   if (t === 'progressive-20')     return cost + progressiveAddon(cost, 0.20, 70);
@@ -300,19 +809,38 @@ function quotePrice(item, depth) {
   return cost + progressiveAddon(cost, 0.30, 100);
 }
 
-// 批次套用計算方式到該類別的所有品項
+// 批次套用計算方式到該類別的顯示品項（截切不套用；確認後可復原）
 function applyCatType(catId) {
   const sel = document.getElementById('bt-' + catId);
   if (!sel) return;
   const t = sel.value;
-  allItems.forEach(item => {
-    if (item.cat !== catId) return;
-    if (item.cat === 'c4' && item.srcId) return;
-    types[item.id] = t;
-    delete override[item.id];
-  });
+  const amountEl = document.getElementById('ba-' + catId);
+  const amountRaw = amountEl ? String(amountEl.value).trim() : '';
+  if (t === 'fixed' && amountRaw !== '' && (isNaN(Number(amountRaw)) || Number(amountRaw) < 0)) {
+    alert('加元金額請輸入 0 以上的數字，或留空沿用各項加元額');
+    return;
+  }
+  const scope = optBatchScope(catId);
+  if (!scope.length) { alert('此分類沒有可套用的品項'); return; }
+  const cat = COLS.flat().find(c => c.id === catId);
+  const overrideCount = scope.filter(i => override[i.id] !== undefined).length;
+  const lines = [
+    '將「' + (cat ? cat.name : catId) + '」' + scope.length + ' 項套用「' + (OPT_TYPE_LABELS[t] || t) + '」？'
+  ];
+  if (t === 'fixed')
+    lines.push(amountRaw !== ''
+      ? '加元金額：每項 +' + Number(amountRaw) + ' 元'
+      : '加元金額：留空，沿用各項 admin／既有加元額');
+  if (t === 'manual')
+    lines.push('手動價：admin 手動品項帶入 admin 手動價，其餘保留目前售價');
+  if (overrideCount) lines.push('其中 ' + overrideCount + ' 項手打價將清除');
+  lines.push('截切品項不套用。套用後可按「復原」。');
+  if (!confirm(lines.join('\n'))) return;
+  const result = optApplyBatchState(catId, t, amountRaw === '' ? null : Number(amountRaw));
+  optBatchUndo = result.snapshot;
   savePrefs();
-  render();
+  optRenderPreserveScroll();
+  optShowToast('已將 ' + result.count + ' 項套用「' + (OPT_TYPE_LABELS[t] || t) + '」');
 }
 
 // ── 方向鍵在格子間移動 ──────────────────────────────────────────────────
@@ -338,6 +866,8 @@ document.addEventListener('keydown', function(e) {
     const rows = Array.from(block.querySelectorAll('.item-row'));
     let r = rows.indexOf(row) + dr;
     while (r >= 0 && r < rows.length) {
+      if (rows[r].classList.contains('opt-hide')
+          || (block.classList.contains('opt-collapsed') && !document.body.classList.contains('opt-searching'))) { r += dr; continue; }
       const f = Array.from(rows[r].querySelectorAll('input:not(.item-cb), select'));
       const target = f[Math.min(idx, f.length - 1)];
       if (target && !target.disabled) { focusCell(target); return; }
@@ -357,11 +887,20 @@ function focusCell(el) {
   if (el.tagName === 'INPUT') { try { el.select(); } catch(_){} }
 }
 
-// ── 記住設定（計算方式／加元／截切參數）────────────────────────────────
+// ── 記住設定（舊版 types/fixedAdd/cutP 相容保留，新增勾選/成本/手打/客戶/備註）──
 const LS_KEY = 'cxnc_quote_prefs';
 function savePrefs() {
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify({ types, fixedAdd, cutP }));
+    const custEl = document.getElementById('q-customer');
+    const noteEl = document.getElementById('q-note');
+    optPrefsSavedDate = optTaiwanToday();
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      version: 2, savedDate: optPrefsSavedDate,
+      types, fixedAdd, cutP, checked, costs, override,
+      manualPrices, prevTypes, collapsed: optCollapsed,
+      customer: custEl ? custEl.value : '',
+      note: noteEl ? noteEl.value : ''
+    }));
   } catch(e) {}
 }
 function loadPrefs() {
@@ -369,9 +908,24 @@ function loadPrefs() {
     const s = localStorage.getItem(LS_KEY);
     if (!s) return;
     const d = JSON.parse(s);
-    if (d.types)    types    = d.types;
-    if (d.fixedAdd) fixedAdd = d.fixedAdd;
-    if (d.cutP)     cutP     = d.cutP;
+    const obj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : null;
+    if (obj(d.types))        types        = d.types;
+    if (obj(d.fixedAdd))     fixedAdd     = d.fixedAdd;
+    if (obj(d.cutP))         cutP         = d.cutP;
+    if (obj(d.checked))      checked      = d.checked;
+    if (obj(d.costs))        costs        = d.costs;
+    if (obj(d.override))     override     = d.override;
+    if (obj(d.manualPrices)) manualPrices = d.manualPrices;
+    if (obj(d.prevTypes))    prevTypes    = d.prevTypes;
+    if (obj(d.collapsed))    optCollapsed = d.collapsed;
+    optPrefsSavedDate = d.savedDate || '';
+    const custEl = document.getElementById('q-customer');
+    const noteEl = document.getElementById('q-note');
+    if (custEl && typeof d.customer === 'string') custEl.value = d.customer;
+    if (noteEl && typeof d.note === 'string') noteEl.value = d.note;
+    const prefsNote = document.getElementById('opt-prefs-note');
+    if (prefsNote && optPrefsSavedDate && optPrefsSavedDate !== optTaiwanToday())
+      prefsNote.textContent = '上次編輯 ' + optPrefsSavedDate + '，成本/手打為上次值；按重設回 admin 預設';
   } catch(e) {}
 }
 
@@ -380,18 +934,12 @@ function setCut(id, key, val) {
   cutP[id][key] = key === 'type' ? val : (Number(val) || 0);
   delete override[id];
   savePrefs();
-  render();
+  optRenderPreserveScroll();
 }
 
 function refreshItem(id) {
-  // 重算全部（截切會跟著原料連動）
-  allItems.forEach(it => {
-    const sp = quotePrice(it);
-    prices[it.id] = sp;
-    const inp = document.getElementById('p-' + it.id);
-    if (inp) inp.value = sp || '';
-  });
-  updateTotal();
+  // 重算全部（截切會跟著原料連動），不重繪、不丟捲動
+  optSyncPrices();
 }
 
 // ── 渲染 ─────────────────────────────────────────────────────────────────────
@@ -413,46 +961,48 @@ function render() {
       <span style="font-size:10px;color:#bbb">成本｜方式｜售價</span>
       <label class="col-select-all">
         <input type="checkbox" id="sel-all-${colIdx}" onchange="selectCol(${colIdx}, this.checked)">
-        全選
+        本欄全選
       </label>`;
     col.appendChild(colTop);
 
     catList.forEach(cat => {
       const items = allItems.filter(i => i.cat===cat.id && i.visible!==false);
-      const validItems = items.filter(i => calcSell(i) > 0);
+      // 顯示口徑含截切原料未定價（標示不消失）；匯出再排除售價0
+      const validItems = items.filter(i => optIsDisplayed(i));
       if (!validItems.length) return;
 
       const block = document.createElement('div');
-      block.className = 'cat-block';
+      block.className = 'cat-block' + (optCollapsed[cat.id] ? ' opt-collapsed' : '');
+      block.dataset.cat = cat.id;
       const hdr = document.createElement('div');
       hdr.className = 'cat-hdr';
       hdr.style.background = cat.color;
+      hdr.title = '點標題摺疊/展開';
+      hdr.onclick = ev => optToggleCat(cat.id, ev);
+      const arrow = `<span id="opt-arrow-${cat.id}">${optCollapsed[cat.id] ? '▸' : '▾'}</span>`;
       if (cat.id === 'c4') {
-        hdr.textContent = cat.name;
+        hdr.innerHTML = `<span>${arrow} ${cat.name} <span style="font-size:10px;opacity:.75">${validItems.length} 項</span></span>`;
       } else {
-        hdr.innerHTML = `<span>${cat.name}</span>
+        hdr.innerHTML = `<span>${arrow} ${cat.name} <span style="font-size:10px;opacity:.75">${validItems.length} 項</span></span>
           <span class="cat-batch">
             <select id="bt-${cat.id}" onclick="event.stopPropagation()">
-              <option value="progressive">1.3</option>
-              <option value="progressive-20">1.2</option>
-              <option value="progressive-15">1.15</option>
-              <option value="retail-progressive">散售</option>
+              <option value="progressive">累進1.3</option>
+              <option value="progressive-20">累進1.2</option>
+              <option value="progressive-15">累進1.15</option>
+              <option value="retail-progressive">散售累進</option>
               <option value="retail-13">散售1.3</option>
               <option value="fixed">加元</option>
+              <option value="manual">手動</option>
             </select>
+            <input type="number" id="ba-${cat.id}" min="0" placeholder="+元" title="套加元金額（留空沿用各項 admin／既有加元額）" onclick="event.stopPropagation()">
             <button onclick="applyCatType('${cat.id}')">全套用</button>
           </span>`;
       }
       block.appendChild(hdr);
 
       validItems.forEach(item => {
-        // 成本與計算方式：第一次進來帶入 admin 設定
-        if (checked[item.id] === undefined) checked[item.id] = true;  // 預設全選
-        if (costs[item.id] === undefined) costs[item.id] = effCost(item);
-        if (types[item.id] === undefined) {
-          const valid = ['progressive','progressive-20','progressive-15','retail-progressive','retail-13'];
-          types[item.id] = valid.includes(item.type) ? item.type : 'progressive';
-        }
+        // 第一次進來帶入 admin：成本/算法/加元額 markup/手動價 price（已記住的現場值優先）
+        optInitItemState(item);
         const sp = quotePrice(item);
         prices[item.id] = sp;
 
@@ -464,14 +1014,30 @@ function render() {
           + (item.cat==='c4'&&item.srcId ? (_ct==='whole' ? ' cut whole' : ' cut')
              : (types[item.id]==='fixed' ? ' fixedmode' : ''));
         row.dataset.id = item.id;
+        row.dataset.cat = item.cat;
+        row.dataset.name = String(item.name || '').toLowerCase();
         const dis = !checked[item.id] ? 'disabled' : '';
         const isCut = item.cat === 'c4' && item.srcId;
+        const unpricedCut = isCut && sp <= 0;
+        const priceDis = unpricedCut ? '' : dis;
+        const manualMark = optIsManualMark(item);
+        const srcItem = isCut ? allItems.find(i => i.id === item.srcId) : null;
         row.addEventListener('focusin', ev => {
           if (ev.target.tagName === 'INPUT') { try { ev.target.select(); } catch(_){} }
         });
+        // 整列可點勾選（點輸入框/下拉/按鈕不觸發）
+        row.addEventListener('click', ev => {
+          if (ev.target.closest && ev.target.closest('input,select,button,textarea,a,label')) return;
+          const cb = row.querySelector('.item-cb');
+          if (cb && !cb.disabled) { cb.checked = !cb.checked; toggleCheck(item.id, cb.checked); }
+          else if (cb && cb.disabled) {
+            const p = document.getElementById('p-' + item.id);
+            if (p) p.focus();
+          }
+        });
         row.innerHTML = `
-          <input type="checkbox" class="item-cb" ${checked[item.id]?'checked':''} onchange="toggleCheck('${item.id}',this.checked)">
-          <span class="item-name">${item.name}</span>
+          <input type="checkbox" class="item-cb" ${checked[item.id]?'checked':''} ${unpricedCut&&!checked[item.id]?'disabled title="原料未定價，售價0不列入報價；可手打售價"':''} onchange="toggleCheck('${item.id}',this.checked)">
+          <span class="item-name" ${srcItem?`title="原料：${optEsc(srcItem.name)}"`:''}>${optEsc(item.name)}<span class="opt-badge opt-badge-manual" id="mb-${item.id}" style="display:${manualMark?'inline-block':'none'}">手動</span><button type="button" class="opt-restore" id="rb-${item.id}" style="display:${manualMark?'inline-block':'none'}" onclick="event.stopPropagation();optRestorePrice('${item.id}')">↩公式</button><span class="opt-badge opt-badge-zero" id="ub-${item.id}" style="display:${unpricedCut?'inline-block':'none'}">原料未定價</span><span class="opt-badge opt-badge-zero" id="zb-${item.id}" style="display:${!unpricedCut&&sp<=0?'inline-block':'none'}">售價0不列入</span></span>
           ${isCut ? (() => {
             const cp = cutP[item.id] || {};
             const ct = cp.type !== undefined ? cp.type : (item.cutType || 'whole');
@@ -486,28 +1052,30 @@ function render() {
               <option value="loose" ${!isW?'selected':''}>散切</option>
             </select>
             ${isW
-              ? `<input type="number" class="cut-in" value="${fee}" title="工費" ${dis} onchange="setCut('${item.id}','fee',this.value)">`
-              : `<input type="number" class="cut-in" step="0.1" value="${wt}" title="重量" ${dis} onchange="setCut('${item.id}','weight',this.value)">
-                 <input type="number" class="cut-in" step="0.01" value="${yl}" title="成率" ${dis} onchange="setCut('${item.id}','yld',this.value)">
-                 <input type="number" class="cut-in" value="${ad}" title="加價" ${dis} onchange="setCut('${item.id}','addon',this.value)">`}
+              ? `<input type="number" class="cut-in" value="${fee}" title="工費" ${dis} oninput="optCutInput('${item.id}','fee',this.value)">`
+              : `<input type="number" class="cut-in" step="0.1" value="${wt}" title="重量" ${dis} oninput="optCutInput('${item.id}','weight',this.value)">
+                 <input type="number" class="cut-in" step="0.01" value="${yl}" title="成率" ${dis} oninput="optCutInput('${item.id}','yld',this.value)">
+                 <input type="number" class="cut-in" value="${ad}" title="加價" ${dis} oninput="optCutInput('${item.id}','addon',this.value)">`}
             `;
           })() : `
-          <input type="number" class="cost-input" value="${costs[item.id]||''}" min="0" placeholder="成本" ${dis}
-            onchange="costs['${item.id}']=Number(this.value)||0;delete override['${item.id}'];refreshItem('${item.id}')">
-          <select class="type-select" ${dis} onchange="types['${item.id}']=this.value;delete override['${item.id}'];savePrefs();render()">
-            <option value="progressive"       ${types[item.id]==='progressive'      ?'selected':''}>1.3</option>
-            <option value="progressive-20"    ${types[item.id]==='progressive-20'   ?'selected':''}>1.2</option>
-            <option value="progressive-15"    ${types[item.id]==='progressive-15'   ?'selected':''}>1.15</option>
-            <option value="retail-progressive"${types[item.id]==='retail-progressive'?'selected':''}>散售</option>
+          <input type="number" class="cost-input" id="c-${item.id}" value="${costs[item.id]||''}" min="0" placeholder="成本" ${dis}
+            oninput="optCostInput('${item.id}',this.value)">
+          <select class="type-select" id="ts-${item.id}" ${dis} onchange="optTypeChange('${item.id}',this.value)">
+            <option value="progressive"       ${types[item.id]==='progressive'      ?'selected':''}>累進1.3</option>
+            <option value="progressive-20"    ${types[item.id]==='progressive-20'   ?'selected':''}>累進1.2</option>
+            <option value="progressive-15"    ${types[item.id]==='progressive-15'   ?'selected':''}>累進1.15</option>
+            <option value="retail-progressive"${types[item.id]==='retail-progressive'?'selected':''}>散售累進</option>
             <option value="retail-13"         ${types[item.id]==='retail-13'        ?'selected':''}>散售1.3</option>
             <option value="fixed"             ${types[item.id]==='fixed'            ?'selected':''}>加元</option>
+            <option value="manual"            ${types[item.id]==='manual'           ?'selected':''}>手動</option>
           </select>
           ${types[item.id]==='fixed'
-            ? `<input type="number" class="cost-input" value="${fixedAdd[item.id]||''}" placeholder="+元" ${dis}
-                 onchange="fixedAdd['${item.id}']=Number(this.value)||0;delete override['${item.id}'];savePrefs();refreshItem('${item.id}')">`
+            ? `<input type="number" class="cost-input" id="fa-${item.id}" value="${fixedAdd[item.id]||''}" placeholder="+元" title="加元額（帶入 admin markup）" ${dis}
+                 oninput="optFixedInput('${item.id}',this.value)">`
             : ''}`}
-          <input type="number" class="price-input" id="p-${item.id}" value="${sp||''}" min="0" ${dis}
-            onchange="override['${item.id}']=Number(this.value)||0;prices['${item.id}']=override['${item.id}'];updateTotal()">`;
+          <input type="number" class="price-input" id="p-${item.id}" value="${sp||''}" min="0" ${priceDis}
+            title="${unpricedCut?'原料未定價，可手打售價':(manualMark?'手動價，可按 ↩公式 還原':'手打售價會標示手動')}"
+            oninput="optPriceInput('${item.id}',this.value)" onblur="optPriceBlur('${item.id}',this)">`;
         block.appendChild(row);
       });
       col.appendChild(block);
@@ -516,29 +1084,38 @@ function render() {
     container.appendChild(col);
   });
 
-  updateTotal();
-  syncGlobalCheckbox();
+  optAfterRender();
 }
 
 function toggleCheck(id, isChecked) {
+  const item = allItems.find(i => i.id === id);
+  const unpricedCut = item && optIsCut(item) && quotePrice(item) <= 0;
+  if (unpricedCut && isChecked) isChecked = false; // 原料未定價不可勾（可手打售價）
   checked[id] = isChecked;
   const row = document.querySelector(`.item-row[data-id="${id}"]`);
   if (row) {
     row.classList.toggle('checked', isChecked);
-    row.querySelectorAll('input:not(.item-cb), select').forEach(el => el.disabled = !isChecked);
+    row.querySelectorAll('input:not(.item-cb), select').forEach(el => {
+      el.disabled = el.classList.contains('price-input')
+        ? (unpricedCut ? false : !isChecked)
+        : !isChecked;
+    });
   }
+  savePrefs();
   updateTotal();
   syncGlobalCheckbox();
+  optApplyFilter();
+  if (item) optUpdateRowMarks(item, quotePrice(item));
 }
 
 function selectCol(colIdx, isChecked) {
   const catList = COLS[colIdx];
   catList.forEach(cat => {
-    allItems.filter(i => i.cat===cat.id && i.visible!==false && calcSell(i)>0).forEach(item => {
-      checked[item.id] = isChecked;
-    });
+    allItems.filter(i => i.cat===cat.id && optIsDisplayed(i))
+      .forEach(item => { checked[item.id] = isChecked && quotePrice(i) > 0; });
   });
-  render();
+  savePrefs();
+  optRenderPreserveScroll();
 }
 
 
@@ -546,7 +1123,7 @@ function selectCol(colIdx, isChecked) {
 function syncGlobalCheckbox() {
   // sync col checkboxes
   COLS.forEach((catList, colIdx) => {
-    const colItems = catList.flatMap(cat => allItems.filter(i=>i.cat===cat.id&&i.visible!==false&&calcSell(i)>0));
+    const colItems = catList.flatMap(cat => allItems.filter(i=>i.cat===cat.id&&optIsDisplayed(i)&&quotePrice(i)>0));
     const colChecked = colItems.length > 0 && colItems.every(i=>checked[i.id]);
     const cb = document.getElementById(`sel-all-${colIdx}`);
     if (cb) cb.checked = colChecked;
@@ -554,16 +1131,23 @@ function syncGlobalCheckbox() {
 }
 
 function updateTotal() {
-  let count = 0;
-  Object.entries(checked).forEach(([id, isChecked]) => { if (isChecked) count++; });
+  // 已選進度口徑：已勾且售價>0 / 顯示中售價>0
+  const count = optExportableItems().length;
+  const total = optDisplayedItems().filter(i => quotePrice(i) > 0).length;
+  const zero = optZeroExcludedCount();
+  const text = `已選 ${count}/${total} 項` + (zero ? `（售價0排除 ${zero}）` : '');
   const cd = document.getElementById('count-display');
-  if (cd) cd.textContent = `已選 ${count} 項`;
+  if (cd) cd.textContent = text;
   const cb = document.getElementById('count-badge');
-  if (cb) cb.textContent = `已選 ${count} 項`;
+  if (cb) cb.textContent = text;
+  const pt = document.getElementById('opt-progress-text');
+  if (pt) pt.textContent = text;
+  const bar = document.getElementById('opt-progress');
+  if (bar) bar.style.width = (total ? Math.round(count / total * 100) : 0) + '%';
 }
 
 function clearAll() {
-  if (!confirm('重設所有設定？（計算方式、成本、截切參數會回到 admin 預設）')) return;
+  if (!confirm('重設所有設定？（勾選、客戶、備註、計算方式、成本、手打價、截切參數會回到 admin 預設）')) return;
   checked = {};
   costs = {};
   types = {};
@@ -571,8 +1155,23 @@ function clearAll() {
   override = {};
   cutP = {};
   fixedAdd = {};
+  manualPrices = {};
+  prevTypes = {};
+  optCollapsed = {};
+  optOnlyChecked = false;
+  optBatchUndo = null;
+  optHideToast();
+  const custEl = document.getElementById('q-customer');
+  const noteEl = document.getElementById('q-note');
+  const searchEl = document.getElementById('opt-search');
+  const onlyEl = document.getElementById('opt-only-checked');
+  if (custEl) custEl.value = '';
+  if (noteEl) noteEl.value = '';
+  if (searchEl) searchEl.value = '';
+  if (onlyEl) onlyEl.checked = false;
   savePrefs();
   render();
+  if (window.scrollTo) window.scrollTo(0, 0);
 }
 
 // ── 報價單 ─────────────────────────────────────────────────────────────────
@@ -602,12 +1201,16 @@ function toTaijin(name, price) {
 }
 
 // ── 匯出 Excel（公斤版 / 台斤版共用） ────────────────────────────────────
-async function exportQuoteExcel(useTaijin) {
-  if (!getCheckedCount()) { alert('請先勾選品項'); return; }
-  const btnId = useTaijin ? 'xls-jin-btn' : 'xls-btn';
+async function exportQuoteExcel(useTaijin, opts) {
+  opts = opts || {};
+  optSyncPrices();
+  if (!getCheckedCount()) { alert('請先勾選售價大於0的品項'); return; }
+  const filename = optQuoteFilename('xlsx', useTaijin);
+  if (!opts.skipSummary && !optConfirmExport(opts.share ? 'share-excel' : 'excel', useTaijin, filename)) return;
+  const btnId = opts.btnId || (useTaijin ? 'xls-jin-btn' : 'xls-btn');
   const btn = document.getElementById(btnId);
-  const label = btn.textContent;
-  btn.textContent = '⏳ 產生中…'; btn.disabled = true;
+  const label = btn ? btn.textContent : '';
+  if (btn) { btn.textContent = '⏳ 產生中…'; btn.disabled = true; }
 
   try {
     const wb = new ExcelJS.Workbook();
@@ -645,7 +1248,7 @@ async function exportQuoteExcel(useTaijin) {
     t.alignment = { horizontal: 'center', vertical: 'middle' };
 
     const dateInput = document.getElementById('q-date').value;
-    const d = dateInput ? new Date(dateInput + 'T00:00:00') : new Date();
+    const d = new Date((dateInput || optTaiwanToday()) + 'T00:00:00');
     const dateStr = `報價日期：${d.getMonth()+1}月${d.getDate()}日`;
     const customer = document.getElementById('q-customer').value.trim();
 
@@ -663,6 +1266,16 @@ async function exportQuoteExcel(useTaijin) {
       rc.value = rv; rc.font = FONT_B; rc.alignment = { horizontal: ra, vertical: 'middle' };
     });
 
+    // 客戶/備註（用原本空白的第 5 列，不移動版面）
+    const note = document.getElementById('q-note').value.trim();
+    if (customer || note) {
+      ws.mergeCells('A5:F5');
+      const nc = ws.getCell('A5');
+      nc.value = [customer ? `客戶：${customer}` : '', note ? `備註：${note}` : '']
+        .filter(Boolean).join('　');
+      nc.font = FONT_B;
+      nc.alignment = { horizontal: 'left', vertical: 'middle' };
+    }
 
     // 表頭列
     ['A6','C6','E6'].forEach(a => { const cc = ws.getCell(a); cc.value='品項'; cc.font=FONT; cc.alignment={vertical:'middle'}; });
@@ -672,7 +1285,7 @@ async function exportQuoteExcel(useTaijin) {
     const MAX_ROWS = 40;
     function catItems(catId) {
       return allItems
-        .filter(i => i.cat===catId && checked[i.id])
+        .filter(i => i.cat===catId && checked[i.id] && i.visible!==false)
         .map(item => {
           let name = item.name;
           let price = Number(prices[item.id]) || 0;
@@ -744,40 +1357,33 @@ async function exportQuoteExcel(useTaijin) {
       });
     } catch(e) { console.warn('QR 失敗', e); }
 
-    // 下載
+    // 分享（優先）或下載，檔名帶客戶/台灣日期
     const buf = await wb.xlsx.writeBuffer();
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const dateFile = dateInput || new Date().toISOString().slice(0,10);
-    const suffix = useTaijin ? '_台斤' : '';
-    const cust = customer ? `_${customer}` : '';
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `採鮮報價單${cust}_${dateFile}${suffix}.xlsx`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    await optShareOrDownload(blob, filename,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', !!opts.share);
   } catch(e) {
     alert('匯出失敗：' + e.message);
   } finally {
-    btn.textContent = label; btn.disabled = false;
+    if (btn) { btn.textContent = label; btn.disabled = false; }
   }
 }
 
 function buildQuote() {
+  optSyncPrices();
   const date     = document.getElementById('q-date').value;
   const customer = document.getElementById('q-customer').value.trim();
   const note     = document.getElementById('q-note').value.trim();
-  const dateDisp = date
-    ? new Date(date+'T00:00:00').toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric'})
-    : new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric'});
+  const dateDisp = optDateDisplay(date || optTaiwanToday());
 
   // Header
   document.getElementById('qp-name').textContent  = meta.name || '採鮮農產行';
   document.getElementById('qp-info').innerHTML    =
-    `聯絡人：${meta.contact||''}<br>手機：${meta.phone||''}<br>LINE：${meta.line||''}`;
+    `聯絡人：${optEsc(meta.contact||'')}<br>手機：${optEsc(meta.phone||'')}<br>LINE：${optEsc(meta.line||'')}`;
   document.getElementById('qp-date').textContent  = `報價日期：${dateDisp}`;
   const custBottom = document.getElementById('qp-customer-bottom');
   if (custBottom) custBottom.textContent = customer ? `客戶：${customer}` : '';
-  document.getElementById('qp-note-row').innerHTML = note ? `※ ${note}` : '';
+  document.getElementById('qp-note-row').innerHTML = note ? `※ ${optEsc(note)}` : '';
 
   // 四欄 Grid — 跟 public_v1 完全相同
   const FOUR = [
@@ -792,7 +1398,7 @@ function buildQuote() {
   grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid #2980b9;border-radius:4px;overflow:hidden';
 
   FOUR.forEach((cat, ci) => {
-    const items = allItems.filter(i => i.cat===cat.id && checked[i.id]);
+    const items = allItems.filter(i => i.cat===cat.id && checked[i.id] && i.visible!==false && quotePrice(i)>0);
     if (!items.length) {
       const empty = document.createElement('div');
       empty.style.borderRight = ci < FOUR.length-1 ? '1.5px solid #2980b9' : 'none';
@@ -819,7 +1425,7 @@ function buildQuote() {
       const p = Number(prices[item.id])||0;
       const row = document.createElement('div');
       row.style.cssText = `display:flex;justify-content:space-between;align-items:center;padding:3px 8px;border-bottom:1px solid #eaf4fd;font-size:12px;background:${idx%2===1?'#f8fbff':'#fff'}`;
-      row.innerHTML = `<span style="flex:1;padding-right:4px;color:#1a1a2e">${item.name}</span><span style="white-space:nowrap;font-size:12px;color:#1a2a4a">${p}</span>`;
+      row.innerHTML = `<span style="flex:1;padding-right:4px;color:#1a1a2e">${optEsc(item.name)}</span><span style="white-space:nowrap;font-size:12px;color:#1a2a4a">${p}</span>`;
       col.appendChild(row);
     });
 
@@ -827,62 +1433,77 @@ function buildQuote() {
   });
 }
 
-async function downloadQuote() {
-  if (!getCheckedCount()) { alert('請先勾選品項'); return; }
+async function downloadQuote(opts) {
+  opts = opts || {};
+  optSyncPrices();
+  if (!getCheckedCount()) { alert('請先勾選售價大於0的品項'); return; }
+  const filename = optQuoteFilename('png', false);
+  if (!opts.skipSummary && !optConfirmExport(opts.share ? 'share-image' : 'image', false, filename)) return;
   buildQuote();
+  const btn = document.getElementById(opts.btnId || 'dl-btn');
+  const label = btn ? btn.textContent : '';
+  if (btn) { btn.textContent = '⏳ 產生中…'; btn.disabled = true; }
 
   // 建立一個離螢幕的容器，固定 794px 寬截圖
   const wrapper = document.createElement('div');
   wrapper.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff';
   const qp = document.getElementById('qp-content');
-  // clone to wrapper
   const clone = qp.cloneNode(true);
   clone.style.cssText = 'width:794px;padding:4px 5px 5px;background:#fff;font-family:Noto Sans TC,PingFang TC,sans-serif';
   wrapper.appendChild(clone);
   document.body.appendChild(wrapper);
 
-  await new Promise(r=>setTimeout(r,200));
   try {
+    await new Promise(r=>setTimeout(r,200));
     const canvas = await html2canvas(clone, {
       scale:2, backgroundColor:'#ffffff', useCORS:true,
       scrollX:0, scrollY:0, windowWidth:794
     });
-    document.body.removeChild(wrapper);
-    const dataUrl = canvas.toDataURL('image/png');
+    const blob = canvas.toBlob
+      ? await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+      : null;
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    if (isIOS) {
+    if (blob && opts.share && optCanShareFiles(blob, filename, 'image/png')) {
+      await optShareOrDownload(blob, filename, 'image/png', true);
+    } else if (isIOS) {
+      const dataUrl = canvas.toDataURL('image/png');
       const w = window.open();
-      w.document.write(`<img src="${dataUrl}" style="max-width:100%;display:block"/><p style="text-align:center;font-family:sans-serif;color:#888;padding:10px">長按圖片儲存到相簿</p>`);
+      if (w) w.document.write(`<img src="${dataUrl}" style="max-width:100%;display:block"/><p style="text-align:center;font-family:sans-serif;color:#888;padding:10px">長按圖片儲存到相簿</p>`);
+      else if (blob) await optShareOrDownload(blob, filename, 'image/png', false);
+    } else if (blob) {
+      await optShareOrDownload(blob, filename, 'image/png', false);
     } else {
-      const date = document.getElementById('q-date').value || new Date().toISOString().slice(0,10);
-      const cust = document.getElementById('q-customer').value.trim();
-      const fname = cust ? `採鮮報價單_${cust}_${date}.png` : `採鮮報價單_${date}.png`;
       const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = fname;
+      a.href = canvas.toDataURL('image/png');
+      a.download = filename;
       a.click();
     }
   } catch(e) {
-    document.body.contains(wrapper) && document.body.removeChild(wrapper);
     alert('失敗：'+e.message);
+  } finally {
+    if (document.body.contains(wrapper)) document.body.removeChild(wrapper);
+    if (btn) { btn.textContent = label; btn.disabled = false; }
   }
 }
 
 
 function getCheckedCount() {
-  return Object.values(checked).filter(Boolean).length;
+  return optExportableItems().length;
 }
 
 function showPreview() {
-  if (!getCheckedCount()) { alert('請先勾選品項'); return; }
+  optSyncPrices();
+  if (!getCheckedCount()) { alert('請先勾選售價大於0的品項'); return; }
   buildQuote();
   const modal = document.getElementById('preview-modal');
   modal.style.display = 'flex';
   modal.onclick = e => { if (e.target===modal) closePreview(); };
 }
 function printPreview() {
+  buildQuote(); // 列印前重建，售價0口徑與預覽/PNG/Excel 一致
   const qp = document.getElementById('qp-content');
   const w = window.open('', '_blank');
+  if (!w) { alert('請允許彈出視窗才能列印'); return; }
   w.document.write(`<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><title>報價單</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -912,46 +1533,32 @@ function closePreview() {
   document.getElementById('preview-modal').style.display = 'none';
 }
 
-async function downloadQuote() {
-  if (!getCheckedCount()) { alert('請先勾選品項'); return; }
-  buildQuote();
-  const qp = document.getElementById('qp-content');
-  const modal = document.getElementById('preview-modal');
-  modal.style.cssText = 'display:block;position:fixed;left:-9999px;top:0';
-  await new Promise(r=>setTimeout(r,200));
-  try {
-    const canvas = await html2canvas(qp, {scale:2,backgroundColor:'#ffffff',useCORS:true,windowWidth:794,scrollX:0,scrollY:0});
-    const dataUrl = canvas.toDataURL('image/png');
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    if (isIOS) {
-      const w = window.open();
-      w.document.write(`<img src="${dataUrl}" style="max-width:100%;display:block" /><p style="text-align:center;font-family:sans-serif;color:#888;margin:10px">長按圖片儲存到相簿</p>`);
-    } else {
-      const date = document.getElementById('q-date').value || new Date().toISOString().slice(0,10);
-      const cust = document.getElementById('q-customer').value.trim();
-      const fname = cust ? `採鮮報價單_${cust}_${date}.png` : `採鮮報價單_${date}.png`;
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = fname;
-      a.click();
-    }
-  } catch(e) { alert('失敗：'+e.message); }
-  finally { modal.style.display='none'; }
-}
 
 // ── 初始化 ────────────────────────────────────────────────────────────────
-document.getElementById('q-date').value = new Date().toISOString().slice(0,10);
+optInitQuote();
 
 async function load() {
+  const container = document.getElementById('grid-container');
+  if (container) container.innerHTML = '<div class="loading" style="grid-column:1/-1">載入中…</div>';
   try {
+    if (typeof firebase === 'undefined')
+      throw new Error('Firebase 程式載入失敗，請檢查網路');
     const app = firebase.apps[0] || firebase.initializeApp({
       apiKey:FB_API_KEY, projectId:FB_PROJECT_ID,
       authDomain:`${FB_PROJECT_ID}.firebaseapp.com`
     });
+    // 只讀 price_board/current，不寫回
     const snap = await app.firestore().collection('price_board').doc('current').get();
-    if (snap.exists) { const d=snap.data(); allItems=d.items||[]; meta=d.meta||{}; }
-  } catch(e) { console.warn('Firebase 載入失敗', e.message); }
-  loadPrefs();
+    if (!snap.exists) throw new Error('找不到報價資料（price_board/current）');
+    const d = snap.data() || {};
+    allItems = Array.isArray(d.items) ? d.items : [];
+    meta = d.meta || {};
+    if (!allItems.length) throw new Error('報價資料是空的');
+  } catch(e) {
+    console.warn('Firebase 載入失敗', e.message);
+    optLoadError(e.message || '載入失敗');
+    return;
+  }
   render();
 }
 load();
