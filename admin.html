@@ -481,8 +481,8 @@ window.addEventListener('DOMContentLoaded', () => {
     <div style="font-weight:800;font-size:15px;margin-bottom:12px">☁ 發布到 Firebase</div>
     <div id="pub-status" style="font-size:13px;color:var(--muted);margin-bottom:16px;min-height:20px">確定要發布到客人報價頁面嗎？</div>
     <div style="display:flex;gap:8px;justify-content:center">
-      <button class="btn-o" onclick="closePublishModal()">取消</button>
-      <button class="btn-g" onclick="publishToFirebase()">確定發布</button>
+      <button class="btn-o" id="pub-cancel-btn" onclick="closePublishModal()">取消</button>
+      <button class="btn-g" id="pub-confirm-btn" onclick="publishToFirebase()">確定發布</button>
     </div>
   </div>
 </div>
@@ -1353,22 +1353,30 @@ function saveAll() {
 // ── 雲端載入 ─────────────────────────────────────────────────────────────────
 async function loadFromFirebase() {
   try {
-    if (!_fbDb) {
-      const existing = window.firebase?.apps?.find(a => a.name === '[DEFAULT]');
-      const app = existing || firebase.initializeApp({ apiKey:_FB_KEY, projectId:_FB_PID, authDomain:`${_FB_PID}.firebaseapp.com` });
-      _fbDb = app.firestore();
-    }
+    const db = await _ensureDb();
     toast('載入中…');
-    const snap = await _fbDb.collection('price_board').doc('current').get();
+    const [snap, hSnap] = await Promise.all([
+      fbWithTimeout(db.collection('price_board').doc('current').get(), 30000, '雲端載入逾時，請檢查網路後重試'),
+      fbWithTimeout(db.collection('price_board').doc('history').get(), 30000, '雲端載入逾時，請檢查網路後重試')
+        .catch(e => { console.warn('歷史文件（price_board/history）載入失敗，改用 current 內嵌歷史：', e && e.message); return null; })
+    ]);
     if (!snap.exists) { toast('雲端尚無資料'); return false; }
     const d = snap.data();
     if (d.items)        state.items        = d.items;
     if (d.meta)         state.meta         = d.meta;
-    if (d.history)      state.history      = d.history;
-    if (d.priceHistory) state.priceHistory = d.priceHistory;
     if (d.lastPrices)   state.lastPrices   = d.lastPrices;
+    // 歷史（priceHistory／history）新位置在 price_board/history；
+    // 該文件還不存在（舊資料尚未遷移）時，fallback 用 current 內嵌的舊欄位，既有快照不會消失。
+    const hd = (hSnap && hSnap.exists) ? (hSnap.data() || {}) : null;
+    if (hd && (Array.isArray(hd.priceHistory) || Array.isArray(hd.history))) {
+      state.priceHistory = Array.isArray(hd.priceHistory) ? hd.priceHistory : [];
+      state.history      = Array.isArray(hd.history)      ? hd.history      : [];
+    } else {
+      if (d.history)      state.history      = d.history;
+      if (d.priceHistory) state.priceHistory = d.priceHistory;
+    }
     _setStore('cxnc_state', JSON.stringify(state));
-    setTimeout(() => { fillMeta(); renderPriceView(); toast('✓ 已從雲端載入'); }, 200);
+    setTimeout(() => { fillMeta(); renderPriceView(); try { renderHistory(); } catch(e) {} toast('✓ 已從雲端載入'); }, 200);
     return true;
   } catch(e) { toast('載入失敗：' + e.message); return false; }
 }
@@ -1409,15 +1417,44 @@ function closePublishModal() {
 const _FB_PID = 'caixian-price-619c4';
 const _FB_KEY = 'AIzaSyDyIgF1T3qwVUdxTtfuo9SRwpiEQpfMaIA';
 
+// ── 逾時包裝：Firestore 寫入/讀取若長時間無回應，不要無限卡住 ──────────────
+function fbWithTimeout(promise, ms, msg) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => {
+      const e = new Error(msg); e.code = 'deadline-exceeded'; reject(e);
+    }, ms))
+  ]);
+}
+
+// ── 歷史拆分：priceHistory／history 改存 price_board/history（cap 規則不變） ──
+async function saveHistoryDoc(db) {
+  await fbWithTimeout(
+    db.collection('price_board').doc('history').set({
+      priceHistory: state.priceHistory || [],
+      history:      state.history      || [],
+      updatedAt:    new Date().toISOString()
+    }),
+    30000,
+    '歷史快照寫入逾時，可能是網路或資料量問題，請重試'
+  );
+}
+
 async function publishToFirebase() {
   const status = document.getElementById('pub-status');
+  const confirmBtn = document.getElementById('pub-confirm-btn');
+  // 寫入前先檢查登入狀態：未登入會被安全規則擋下，先講清楚不要默默失敗
+  let user = null;
+  try { user = _fbInit().auth().currentUser; } catch(e) {}
+  if (!user) {
+    status.textContent = '失敗：尚未登入或登入已過期，請重新整理頁面並重新登入後再發布';
+    status.style.color = 'var(--red)';
+    return;
+  }
   status.textContent = '發布中…'; status.style.color = 'var(--muted)';
+  if (confirmBtn) confirmBtn.disabled = true;
   try {
-    if (!_fbDb) {
-      const existing = window.firebase?.apps?.find(a => a.name === '[DEFAULT]');
-      const app = existing || firebase.initializeApp({ apiKey:_FB_KEY, projectId:_FB_PID, authDomain:`${_FB_PID}.firebaseapp.com` });
-      _fbDb = app.firestore();
-    }
+    const db = await _ensureDb();
 
     collectMeta();
     // 自動比對漲跌，存快照
@@ -1425,20 +1462,37 @@ async function publishToFirebase() {
     snapshotPrices();
     saveLocal();
 
-    await _fbDb.collection('price_board').doc('current').set({
-      meta:         state.meta,
-      items:        state.items,
-      lastPrices:   state.lastPrices   || {},
-      priceHistory: state.priceHistory || [],
-      history:      state.history      || [],
-      updatedAt:    new Date().toISOString()
-    });
+    // 主發布只寫輕量欄位（約數十 KB），不再把 priceHistory/history 整包塞進 current
+    await fbWithTimeout(
+      db.collection('price_board').doc('current').set({
+        meta:       state.meta,
+        items:      state.items,
+        lastPrices: state.lastPrices || {},
+        updatedAt:  new Date().toISOString()
+      }),
+      30000,
+      '發布逾時，可能是網路或資料量問題，請重試'
+    );
+
+    // 歷史另外寫 price_board/history；失敗要分開報錯，不假裝全部成功
+    try {
+      await saveHistoryDoc(db);
+    } catch(histErr) {
+      status.textContent = '⚠ 價格已發布、客人頁已更新，但歷史快照寫入失敗：'
+        + ((histErr && histErr.code ? '[' + histErr.code + '] ' : '') + (histErr && histErr.message || histErr))
+        + '。請再按一次「確定發布」重試（重複發布安全，只會覆寫同一份資料）。';
+      status.style.color = 'var(--red)';
+      toast('⚠ 價格已發布，但歷史快照寫入失敗');
+      return;
+    }
 
     status.textContent = '✓ 發布成功！客人頁面已更新'; status.style.color = 'var(--green)';
     setTimeout(() => closePublishModal(), 1500);
     toast('✓ 已發布到 Firebase');
   } catch(e) {
-    status.textContent = '失敗：' + e.message; status.style.color = 'var(--red)';
+    status.textContent = '失敗：' + ((e && e.code ? '[' + e.code + '] ' : '') + (e && e.message || e)); status.style.color = 'var(--red)';
+  } finally {
+    if (confirmBtn) confirmBtn.disabled = false;
   }
 }
 
